@@ -96,8 +96,9 @@ Rebuild-Pfad: `mirror` steckt in `trianglePatchParams` → `setKindParams` trigg
 ## 8. Interaktion im Viewport
 
 - **Klick auf eine Spiegel-Kopie** wählt die Entity (wie Klick aufs Original). Das sollte über `isAssetScreen` / Gruppen-Zugehörigkeit schon funktionieren – verifizieren.
-- **Gizmo/Handles nur am Original.** Keine Helfer an Kopien (sonst Verwirrung, welches editiert wird).
-- **Add-Point-Modus:** Kanten-Hit-Test nur am Original (`triangle-patch-add-point-tool.ts` arbeitet auf den Params, nicht auf Kopien – passt).
+- **Punkte und Handles auch an den Kopien editierbar (umgesetzt 2026-11-06).** Die Daten bleiben einmal am Original. Der `TrianglePatchGizmoController` hält pro Kopie ein eigenes, blasseres Helfer-Set (`HelperSet`, Handles tragen `userData.mirrorKey` = Vorzeichen-Key wie `-1,1,1`) an der gespiegelten Position. Ziehen an einer Kopie rechnet über `(M · matrixWorld)⁻¹` zurück in den lokalen Raum des Originals und läuft durch denselben Commit-Pfad (Undo, Handle-Länge, Kantenverknüpfung); Rotation wird als `M R M` zurückgerechnet. Original oder Kopie zu ziehen ist damit gleichwertig. Ein Klick auf einen Kopie-Punkt wählt den zugehörigen Originalpunkt. Schaltet man die Spiegelung aus, verschwinden die Helfer der Kopien.
+- **Gruppen-Gizmo nur am Original.** Mehrfachauswahl (Shift-Klick) und das Gruppen-Gizmo gibt es nur am Original; ein Shift-Klick auf einen Kopie-Punkt wählt den Originalpunkt.
+- **Add-Point-Modus:** Der Kanten-Hit-Test prüft auch die Kantenkurven der Kopien (`triangle-patch-add-point-tool.ts`). Kanten-Index und Parameter t sind identisch zum Original; eingefügt wird am Original.
 - Optional, klein: Spiegelebene beim Aktivieren kurz als halbtransparente Fläche/Linie andeuten. Nicht für V1.
 
 ## 9. Nähte – wichtiger Hinweis

@@ -90,7 +90,7 @@ Damit ist ein Kantenpunkt kein Sonderfall mehr: Jeder Punkt speist seinen Kanten
 ## 6. Add-Point-Modus im Viewport
 
 - Button „Add Point“ im Panel schaltet den Modus ein (Button aktiv dargestellt); erneuter Klick oder **Esc** bricht ab.
-- Im Modus: Hebel-Gizmo aus, Hover sucht den nächsten Punkt auf den 3 Kanten (Kante abtasten, Abstand zum Mausstrahl, Schwelle in Bildschirm-Pixeln statt fester Weltlänge wie im Prototyp), lila Vorschau-Kugel dort.
+- Im Modus: Hebel-Gizmo aus, Hover sucht den nächsten Punkt auf den 3 Kanten (Kante abtasten, Abstand zum Mausstrahl, Schwelle in Bildschirm-Pixeln statt fester Weltlänge wie im Prototyp), lila Vorschau-Kugel dort. Bei gespiegelten Patches zählen auch die Kanten der Spiegelkopien; ein Treffer dort fügt am Original ein (gleicher Kanten-Index und Parameter). Die Vorschau-Kugel hat konstante Bildschirmgröße.
 - Klick → Einfügen (5). Klick daneben → nichts passiert, Modus bleibt.
 - Die Kanten werden im Modus als Linien hervorgehoben, damit klar ist, wo man klicken kann.
 
@@ -155,8 +155,9 @@ Der Faktor `u·v·w` hält den Rand exakt auf der Kantenkurve.
 | Einfügen/Löschen | `src/scene/triangle-patch-point-edit.ts` | `insertPatchPoint` (de Casteljau, formgleich, Nummer aus `pt-N`-ids), `removePatchPoint` (Ecken geschützt) |
 | Anker drehen/schieben | `src/scene/triangle-patch-node-edit.ts` | Hebel wandern mit / rotieren um Anker |
 | Geometrie | `src/engine/triangle-patch-geometry.ts` | `evalEdge`, `evalCross`, `evalPatchSurfacePoint` (Coons-Blend + Wölbung über Quertangenten-Feld aller Kanten), `buildTrianglePatchGeometry` |
-| Gizmo | `src/engine/triangle-patch-gizmo-controller.ts` | Helfer je Punkt (Ecken blau, Kantenpunkte lila), Wippe, Längen-Ring, `commitParams` |
-| Add-Point-Modus | `src/engine/triangle-patch-add-point-tool.ts` | Kanten-Highlight, Vorschau-Kugel, Hit-Test in Bildschirm-Pixeln (14 px) |
+| Gizmo | `src/engine/triangle-patch-gizmo-controller.ts` | Helfer je Punkt (Ecken blau, Kantenpunkte lila), Wippe, Längen-Ring, `commitParams`; zusätzliche blassere Helfer-Sets an Spiegelkopien (Ziehen wird aufs Original zurückgerechnet); alle Helfer per `mesh.scale` bildschirmkonstant |
+| Bildschirmkonstante Größe | `src/engine/screen-constant-scale.ts` | `screenConstantScale(camera, worldPosition)`: Faktor nach sichtbarer Weltgröße an der Position, 1 in der Standardansicht (Orbit-Radius, Standard-FOV); Perspektive und Ortho |
+| Add-Point-Modus | `src/engine/triangle-patch-add-point-tool.ts` | Kanten-Highlight, Vorschau-Kugel, Hit-Test in Bildschirm-Pixeln (14 px) über Original und Spiegelkopien |
 | Verdrahtung | `mockup-engine.ts`, `selection-controller.ts`, `viewport-input-controller.ts`, `gizmo-interaction-controller.ts` | `setPatchAddPointMode`, Klick/Hover/Esc, Gizmo aus im Modus |
 | Store | `app-store-internals.ts`, `app-store-asset-params.ts` | `patchHandleSelection`, `patchAddPointEntityId`, `selectPatchHandle`, `setPatchAddPointMode` |
 | Panel | `src/ui/panels/entity-fields/TrianglePatchFields.tsx` | Punktliste (Farbpunkt, Name inline, Trash), „Add Point“, Hebel-Dropdown, XYZ, Rot, Länge ±10 % |

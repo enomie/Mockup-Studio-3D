@@ -93,3 +93,11 @@ Kamera-Navigation, Panel, Einstellungen und **Presets**. Navigation-Implementier
 **Description:** Perspective-Orbit-Abstand (`spherical.radius` = Distanz Kamera → Target): **Minimum 0,350 m**, **Maximum 10,000 m**. Default **2,500 m** (`CAMERA_ORBIT_DEFAULT_RADIUS`). Engine: `CameraController.clampOrbitRadius()` bei Zoom, `applyFramingState` (Preset-Load) und jedem `applyActiveProjection`. Gespeicherte User-Slots mit Distanz > 10 m werden beim Load auf 10 m begrenzt. **Pan** verschiebt Target — Distanz bleibt relativ zum Target, nicht zum Weltursprung. Konstanten: `src/constants.ts`.
 
 ---
+
+---
+
+**Category:** Camera  
+**Title:** Overlay-Helfer — konstante Bildschirmgröße  
+**Description:** Punkte, Handles und Ringe der Patch-Bearbeitung sowie die Add-Point-Vorschau behalten beim Zoomen dieselbe **Bildschirmgröße** (sonst überdecken sie beim Heranzoomen die Fläche). Jeder Helfer wird einzeln nach der sichtbaren Weltgröße an seiner Position skaliert (`screenConstantScale` in `src/engine/screen-constant-scale.ts`; Perspective: Abstand · tan(FOV/2), Orthographic: sichtbare Höhe), normiert so, dass er in der Standardansicht (`CAMERA_ORBIT_DEFAULT_RADIUS`, `CAMERA_FOV`) seine modellierte Größe hat. Die Klickfläche skaliert mit. Das Transform-Gizmo (`TransformControls`) ist ohnehin bildschirmkonstant. Beleuchtete Simulationsobjekte (z. B. Cloth-Pins) werden nicht skaliert.
+
+---
