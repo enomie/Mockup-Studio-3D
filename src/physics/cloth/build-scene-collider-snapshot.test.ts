@@ -2,7 +2,8 @@ import { Object3D } from 'three/webgpu';
 import { describe, expect, it, vi } from 'vitest';
 import { buildSceneColliderSnapshot } from '@/physics/cloth/build-scene-collider-snapshot';
 import { defaultBlockParams } from '@/scene/asset-block';
-import { blockColliderShapeFromParams } from '@/physics/block-collider-shape';
+import { PHYSICS_COLLIDER_MARGIN_M } from '@/physics/constants';
+import { defaultCylinderParams } from '@/scene/asset-cylinder';
 import { defaultFabricClothParams } from '@/scene/asset-fabric-cloth';
 import type { AssetEntity } from '@/scene/entity-types';
 import type { EntityRegistry } from '@/engine/entity-registry';
@@ -79,9 +80,35 @@ describe('buildSceneColliderSnapshot', () => {
     const collider = snapshot.colliders[0];
     expect(collider?.kind).toBe('roundedBox');
     if (collider?.kind !== 'roundedBox') {return;}
-    const shape = blockColliderShapeFromParams(defaultBlockParams());
-    expect(collider.halfExtents.x).toBeCloseTo(shape.halfExtents.x, 6);
-    expect(collider.cornerRadius).toBeCloseTo(shape.borderRadiusM, 6);
+    expect(collider.cornerRadius).toBeCloseTo(0.005, 6);
+  });
+
+  it.each([0, 5, 50])('uses the outer block size with a %i mm fillet', (cornerRadiusMm) => {
+    const entity = makeBlockEntity('b6', 'fixed');
+    entity.blockParams = { ...defaultBlockParams(), cornerRadiusMm };
+    const [collider] = buildSceneColliderSnapshot(mockRegistry([entity]), {
+      worldSessionActive: false,
+    }).colliders;
+    if (collider?.kind !== 'roundedBox') {throw new Error('expected roundedBox');}
+    const outer = defaultBlockParams().widthM / 2 + PHYSICS_COLLIDER_MARGIN_M;
+    expect(collider.halfExtents.x).toBeCloseTo(outer, 6);
+    expect(collider.halfExtents.y).toBeCloseTo(outer, 6);
+    expect(collider.halfExtents.z).toBeCloseTo(outer, 6);
+  });
+
+  it.each([0, 5, 20])('uses the outer cylinder size with a %i mm fillet', (cornerRadiusMm) => {
+    const params = { ...defaultCylinderParams(), cornerRadiusMm };
+    const entity: AssetEntity = {
+      ...makeBlockEntity('c1', 'fixed'),
+      assetKind: 'cylinder',
+      cylinderParams: params,
+    };
+    const [collider] = buildSceneColliderSnapshot(mockRegistry([entity]), {
+      worldSessionActive: false,
+    }).colliders;
+    if (collider?.kind !== 'cappedCylinder') {throw new Error('expected cappedCylinder');}
+    expect(collider.radius).toBeCloseTo(params.radiusM + PHYSICS_COLLIDER_MARGIN_M, 6);
+    expect(collider.halfHeight).toBeCloseTo(params.heightM / 2 + PHYSICS_COLLIDER_MARGIN_M, 6);
   });
 
   it('excludes dynamic block when world session is idle', () => {

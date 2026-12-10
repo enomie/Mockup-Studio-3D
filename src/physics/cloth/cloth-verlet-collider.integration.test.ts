@@ -69,7 +69,11 @@ function blockUnderClothSnapshot(): SceneColliderSnapshot {
     colliders: [
       {
         kind: 'roundedBox',
-        halfExtents: { ...shape.halfExtents },
+        halfExtents: {
+          x: shape.halfExtents.x + shape.borderRadiusM,
+          y: shape.halfExtents.y + shape.borderRadiusM,
+          z: shape.halfExtents.z + shape.borderRadiusM,
+        },
         cornerRadius: shape.borderRadiusM,
         matrixWorld,
         matrixWorldInverse,

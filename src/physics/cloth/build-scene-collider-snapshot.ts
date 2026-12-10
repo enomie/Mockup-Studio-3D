@@ -61,7 +61,12 @@ export function buildSceneColliderSnapshot(
         );
         colliders.push({
           kind: 'roundedBox',
-          halfExtents: { ...halfExtents },
+          // Rigid shapes store the inner core (Rapier adds the fillet); the SDF takes outer extents.
+          halfExtents: {
+            x: halfExtents.x + borderRadiusM,
+            y: halfExtents.y + borderRadiusM,
+            z: halfExtents.z + borderRadiusM,
+          },
           cornerRadius: borderRadiusM,
           matrixWorld,
           matrixWorldInverse,
@@ -69,15 +74,16 @@ export function buildSceneColliderSnapshot(
         break;
       }
       case 'cylinder': {
-        const { halfHeightM, radiusM, centerOffsetY } = rigid.shape;
+        const { halfHeightM, radiusM, borderRadiusM, centerOffsetY } = rigid.shape;
         const { matrixWorld, matrixWorldInverse } = colliderWorldMatricesFromObject(
           object,
           centerOffsetY,
         );
+        // Outer size; the cloth treats the cylinder edge as sharp.
         colliders.push({
           kind: 'cappedCylinder',
-          radius: radiusM,
-          halfHeight: halfHeightM,
+          radius: radiusM + borderRadiusM,
+          halfHeight: halfHeightM + borderRadiusM,
           matrixWorld,
           matrixWorldInverse,
         });

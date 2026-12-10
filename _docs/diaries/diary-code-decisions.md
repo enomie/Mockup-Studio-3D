@@ -1676,3 +1676,8 @@ The first `silk-fine` shader (30 threads x tileScale 20, strict over/under) look
 - **Kollisionen:** Eine globale Regel (Keep both / Overwrite / Skip) statt Dialog pro Eintrag. Keep both schreibt IDs per Wert-Ersetzung im ganzen Import um; das ist sicher, weil User-IDs `<prefix>-<uuid>` global eindeutig sind. Built-in-Materials/-Colors können nicht kopiert werden.
 - **Einzel-Exporte** nehmen nur User-Einträge mit (Abhängigkeits-Hülle über alle ID-Verweise bis zum Fixpunkt); Built-in-Edits reisen nur im Projekt-Export mit.
 - **Speicherfehler** (`saveError`) werden nur bei Änderung gesetzt, sonst würde ein fehlschlagender Autosave sich selbst über den Store neu auslösen.
+
+## 2026-12 – Stoff-Kollision nutzt Außenmaße
+
+- **Entscheidung:** Die starren Collider-Shapes bleiben im Rapier-Format (innerer Kern, Rundung kommt dazu). `build-scene-collider-snapshot.ts` rechnet für die Stoff-SDF auf Außenmaße um. Vorher stach ein Würfel mit 5 cm Radius um 4,5 cm durchs Tuch; bei 5 mm hob sich der Fehler mit dem Rand auf und blieb unbemerkt.
+- Zylinderkanten sind für den Stoff weiterhin scharf.
