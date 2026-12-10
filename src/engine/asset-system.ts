@@ -486,6 +486,11 @@ export class AssetSystem {
         entry.materialSlot,
         entry.materialId,
       );
+      if (entry.materialSlot === 'fabricClothMaterialId') {
+        this.registry.setKindParams('fabricCloth', entityId, {
+          physics: fabricClothPhysicsParamsFromMaterialId(entry.materialId),
+        });
+      }
       needsRebuild = true;
     }
 
