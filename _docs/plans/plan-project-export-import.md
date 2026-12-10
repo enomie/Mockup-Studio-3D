@@ -29,16 +29,17 @@ Später (Online/DB) ersetzt eine Schnittstelle nur den Transport; Format und Log
 
 ## Vorschlag
 
-### Format: ein Bundle `.msbundle` (ZIP)
+### Format: eine einzelne JSON-Datei `.mockup.json` (ohne ZIP)
 ```
-manifest.json      { format: 'mockup-studio-bundle', schemaVersion, appVersion, createdAt,
-                     scope: 'project' | 'scene' | 'library-items', contents: [...] }
-data.json          die eigentlichen Daten (Snapshot bzw. Teilmenge)
-images/<id>.<ext>  Bild-Dateien der User-Images (Originalbytes, nicht neu kodiert)
+{ "format": "mockup-studio-bundle", "schemaVersion": N, "appVersion": "...", "createdAt": "...",
+  "scope": "project" | "scene" | "library-items",
+  "data":   { ... gleiche Typen wie ProjectSnapshot bzw. Teilmenge ... },
+  "images": { "<imageId>": { "mimeType": "...", "base64": "..." } } }
 ```
-- ZIP, weil Bilder sonst als Base64 um ca. 33 % wachsen und JSON riesig wird. Neue Dependency: `fflate` (klein, kein WASM). Alternative ohne Dependency: ein JSON mit Base64-Bildern (einfacher, aber groß). **Empfehlung: ZIP mit `fflate`.**
-- `data.json` benutzt dieselben Typen wie `ProjectSnapshot`. Für den späteren DB-Upload kann derselbe Payload gesendet werden; Bilder gehen als eigene Blobs (content-adressiert über ihre ID).
-- Zusätzlich Einzel-Downloads in Standard-Formaten, wo es sie schon gibt: Profil als `.svg` (`profileToSvg` existiert), Bild als Originaldatei.
+- Eine Datei, keine neue Dependency. Bilder als Base64 (ca. 33 % größer); Originalbytes bleiben unverändert.
+- Bei sehr großen Projekten kann man später auf ZIP umstellen, ohne dass sich `data` ändert (nur der Container).
+- Der spätere DB-Upload kann dieselbe `data` senden; Bilder dann als eigene Blobs.
+- Zusätzlich Einzel-Downloads in Standard-Formaten: Profil als `.svg` (`profileToSvg` existiert), Bild als Originaldatei.
 
 ### Umfang (was man exportieren/importieren kann)
 1. **Gesamtes Projekt** (Settings → „Export project…“ / „Import project…“): entspricht dem Snapshot plus Bilder.
@@ -54,7 +55,7 @@ images/<id>.<ext>  Bild-Dateien der User-Images (Originalbytes, nicht neu kodier
 - Undo-Verlauf wird **nicht** übertragen.
 
 ### Architektur (laut AGENTS.md)
-- Neues Modul `src/ui/persistence/bundle/` (rein TS, ohne Three): `bundle-format.ts` (Typen, Version), `bundle-write.ts` (Snapshot/Teilmenge → ZIP), `bundle-read.ts` (ZIP → validierte Daten), `bundle-closure.ts` (Abhängigkeits-Hülle), `bundle-merge.ts` (Kollisionsregeln), `bundle-validate.ts` (strenge Prüfung, ersetzt grobe `isValidScene`-Logik für Importe).
+- Neues Modul `src/ui/persistence/bundle/` (rein TS, ohne Three): `bundle-format.ts` (Typen, Version), `bundle-write.ts` (Snapshot/Teilmenge → JSON), `bundle-read.ts` (JSON → validierte Daten), `bundle-closure.ts` (Abhängigkeits-Hülle), `bundle-merge.ts` (Kollisionsregeln), `bundle-validate.ts` (strenge Prüfung, ersetzt grobe `isValidScene`-Logik für Importe).
 - **Transport-Schnittstelle** `BundleTransport { save(bundle): Promise<void>; load(): Promise<Bundle> }` mit der ersten Implementierung `FileTransport` (Download-Link und `<input type=file>` bzw. File System Access API, wenn vorhanden). Die spätere Online-/DB-Variante ist dann nur ein weiterer `BundleTransport`.
 - Store-Actions `exportProject`, `importProject`, `exportScene`, … in `src/ui/store/` (dünn), UI in `SettingsSubPanel` und den Library-Panels. Engine-Zugriff nur über `SceneApi` (`restoreSession` existiert schon).
 - `PROJECT_SCHEMA_VERSION` und Bundle-Version getrennt führen, damit Format-Änderungen sichtbar bleiben.
@@ -68,8 +69,8 @@ images/<id>.<ext>  Bild-Dateien der User-Images (Originalbytes, nicht neu kodier
 6. **Docs**: Requirements-Datei `requirements-export-import.md` (Abschnitt „Offen“ in `requirements-arrangements-and-persistence.md` aktualisieren), Entscheidung ins Tagebuch (Format, ZIP statt Base64, Transport-Schnittstelle).
 
 ## Offene Fragen an dich
-1. **Format**: ZIP mit `fflate` (Empfehlung) oder ein einzelnes JSON mit Base64-Bildern?
+1. ~~Format~~: entschieden, eine JSON-Datei ohne ZIP.
 2. **Umfang für den Anfang**: nur ganzes Projekt (Schritt 1–2), oder gleich Scenes und Library-Einträge einzeln?
 3. **Import-Standard**: Ersetzen oder Zusammenführen als Vorgabe? (Empfehlung: Ersetzen in Schritt 1, Merge in Schritt 3.)
 4. **Built-in-Edits** an Materials/Colors: beim Import mit übernehmen oder ignorieren?
-5. Soll der Dateiname/die Endung `.msbundle` sein, oder lieber eine andere?
+5. Passt die Endung `.mockup.json`?
