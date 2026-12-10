@@ -10,7 +10,6 @@ import {
   LIGHT_FILL_ELEVATION_DEFAULT,
   LIGHT_KEY_AZIMUTH_DEFAULT,
   LIGHT_KEY_ELEVATION_DEFAULT,
-  SHADOW_SOFTNESS_DEFAULT,
 } from '@/constants';
 import { DEG_TO_RAD } from '@/units/angle';
 import { MATERIAL_PAPER_ID } from '@/scene/material-ids';
@@ -58,6 +57,9 @@ export type ViewportHelpersDefaults = ViewportHelpersState;
 const SKY_HORIZON_NEUTRAL = parseHexColorRequired('#D8DCE0');
 const SKY_ZENITH_NEUTRAL = parseHexColorRequired('#A8B0B8');
 const AMBIENT_COLOR = parseHexColorRequired('#FFF9F5');
+/** Softer than the generic softness default; the secondary shadow is softer still. */
+const KEY_SHADOW_SOFTNESS = 6;
+const FILL_SHADOW_SOFTNESS = 14;
 const KEY_COLOR = parseHexColorRequired('#FFFAF5');
 const FILL_COLOR = parseHexColorRequired('#F0F4FA');
 
@@ -106,7 +108,7 @@ export const SCENE_DEFAULTS = {
       color: { ...KEY_COLOR },
       intensity: 1,
       castShadow: true,
-      shadowSoftness: SHADOW_SOFTNESS_DEFAULT,
+      shadowSoftness: KEY_SHADOW_SOFTNESS,
       transformOffset: defaultTransform(),
     },
     fill: {
@@ -117,7 +119,7 @@ export const SCENE_DEFAULTS = {
       intensity: 0.5,
       distance: 1,
       castShadow: true,
-      shadowSoftness: SHADOW_SOFTNESS_DEFAULT,
+      shadowSoftness: FILL_SHADOW_SOFTNESS,
       transformOffset: defaultTransform(),
     },
   },
