@@ -11,7 +11,8 @@ import { captureSceneSession } from '@/ui/store/app-store-scenes';
 import { buildExportDownloadFilename } from '@/scene/export-image';
 import { triggerBlobDownload } from '@/ui/store/app-store-export';
 import { BUNDLE_FILE_EXTENSION, BundleError } from './bundle/bundle-format';
-import { parseProjectBundle } from './bundle/bundle-read';
+import { findCollisions, mergeProjectSnapshots, type CollisionPolicy, type MergeCollisions } from './bundle/bundle-merge';
+import { parseProjectBundle, type ParsedProjectBundle } from './bundle/bundle-read';
 import { buildProjectBundle, serializeBundle } from './bundle/bundle-write';
 import { getImageBlob, registerImageBlob } from './image-blob-registry';
 import {
@@ -214,29 +215,57 @@ export async function resetProject(): Promise<void> {
 
 /** Downloads the whole project (scenes, libraries, user images) as one `.mockup.json` file. */
 export async function exportProjectFile(): Promise<void> {
-  const api = store.sceneApi;
-  if (!api) {throw new BundleError('The scene is not ready yet.');}
-  const snapshot = captureProjectSnapshot(store.state, captureSceneSession(api));
-  const bundle = await buildProjectBundle(snapshot, getImageBlob);
+  const bundle = await buildProjectBundle(captureLiveSnapshot(), getImageBlob);
   const blob = new Blob([serializeBundle(bundle)], { type: 'application/json' });
   triggerBlobDownload(blob, buildExportDownloadFilename('mockup-project', BUNDLE_FILE_EXTENSION));
 }
 
+export type ImportMode = { kind: 'replace' } | { kind: 'merge'; policy: CollisionPolicy };
+
+/** Reads and validates a project file without touching the current project. */
+export async function readProjectFile(file: File): Promise<ParsedProjectBundle> {
+  return parseProjectBundle(await file.text());
+}
+
+function captureLiveSnapshot(): ProjectSnapshot {
+  const api = store.sceneApi;
+  if (!api) {throw new BundleError('The scene is not ready yet.');}
+  return captureProjectSnapshot(store.state, captureSceneSession(api));
+}
+
+/** How many imported entries would clash with different local entries of the same ID. */
+export function previewImportCollisions(parsed: ParsedProjectBundle): MergeCollisions {
+  return findCollisions(captureLiveSnapshot(), parsed.snapshot);
+}
+
+function resolveImport(parsed: ParsedProjectBundle, mode: ImportMode): ParsedProjectBundle {
+  if (mode.kind === 'replace') {return parsed;}
+  const { snapshot, importedImages } = mergeProjectSnapshots(captureLiveSnapshot(), parsed.snapshot, mode.policy);
+  const images = new Map<string, Blob>();
+  for (const image of snapshot.libraries.images) {
+    const importedId = importedImages.get(image.id);
+    const blob = importedId === undefined ? getImageBlob(image.id) : parsed.images.get(importedId);
+    if (!blob) {throw new BundleError(`The file of image "${image.name}" is missing.`);}
+    images.set(image.id, blob);
+  }
+  return { snapshot, images };
+}
+
 /**
- * Replaces the whole saved project with the one in a bundle file, then reloads the app.
- * The file is fully validated first; on any error the current project stays untouched.
+ * Replaces the saved project with the imported one, or merges the import into it, then
+ * reloads the app. Everything is prepared before the first write, so an error leaves the
+ * current project untouched.
  */
-export async function importProjectFile(file: File): Promise<void> {
-  const { snapshot, images } = parseProjectBundle(await file.text());
+export async function applyProjectImport(parsed: ParsedProjectBundle, mode: ImportMode): Promise<void> {
   if (!isProjectDbAvailable()) {throw new BundleError('This browser cannot store projects.');}
+  const { snapshot, images } = resolveImport(parsed, mode);
 
   resetting = true;
   stopAutosave();
   try {
     await saveChain;
-    const keepIds = new Set(images.keys());
     const oldIds = await listImageBlobIds();
-    await writeProject(snapshot, images, oldIds.filter((id) => !keepIds.has(id)));
+    await writeProject(snapshot, images, oldIds.filter((id) => !images.has(id)));
   } catch (error) {
     resetting = false;
     startAutosave();
