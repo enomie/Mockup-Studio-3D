@@ -125,3 +125,13 @@ Relevant: `transform`, `sphereParams`, `fabricClothParams` (physics, sim.pinCorn
 ## 8. Nach Codeänderungen
 Regeln in `AGENTS.md`: `npx vitest run`, `npm run lint`, `npm run build`, auf `main` committen und pushen.
 Beim Ersetzen in `builtin-arrangements.ts` gezielt arbeiten: dieselben Material-IDs kommen auch in „Car“ vor.
+
+## 9. Serie: viele Motive im selben Faltenwurf
+1. Eingefrorenes Tuch backen (192×192, viel feiner als die 64×64-Simulation).
+2. Vor dem Szenenwechsel die Lage des Live-Tuchs lesen: `sceneApi` → Engine → `fabricClothSimulation.entries`,
+   aus `binding.pos` Mitte X/Z und tiefstes Y. Dorthin das gebackene Teil setzen, dann ist es deckungsgleich.
+3. `addScene('…')` (Kopie, das Original bleibt), gebackenes Teil einsetzen, Live-Tuch unsichtbar schalten.
+4. Je Motiv: `setAssetScreenImage`, `setKindParams('fabricCloth', id, { borderColor })`, `exportViewportImage()`.
+   Randfarbe = häufigste Farbe der äußeren 1,5 %; bei bunten Rändern das Bild ansehen und selbst wählen.
+5. In einen Ordner speichern: kurzlebiger Empfänger auf 127.0.0.1 (nur Origin `localhost:4040`), Export-Blob
+   per POST schicken, Empfänger danach beenden. Ausgabe: `public/jobs/<job>-3d/`.
