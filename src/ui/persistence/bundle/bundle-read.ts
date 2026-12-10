@@ -1,7 +1,8 @@
 import { parseProjectSnapshot, PROJECT_SCHEMA_VERSION, type ProjectSnapshot } from '../project-snapshot';
-import { BUNDLE_FORMAT, BUNDLE_VERSION, BundleError } from './bundle-format';
+import { BUNDLE_FORMAT, BUNDLE_VERSION, BundleError, type BundleScope } from './bundle-format';
 
 export interface ParsedProjectBundle {
+  scope: BundleScope;
   snapshot: ProjectSnapshot;
   /** File of every user image of the snapshot. */
   images: Map<string, Blob>;
@@ -41,8 +42,9 @@ export function parseProjectBundle(text: string): ParsedProjectBundle {
   if (raw.bundleVersion !== BUNDLE_VERSION) {
     throw new BundleError('This file was made by an incompatible version of Mockup Studio.');
   }
-  if (raw.scope !== 'project') {
-    throw new BundleError('This file does not contain a whole project.');
+  const { scope } = raw;
+  if (scope !== 'project' && scope !== 'scene') {
+    throw new BundleError('This file does not contain a project or a scene.');
   }
   if (isRecord(raw.data) && raw.data.schemaVersion !== PROJECT_SCHEMA_VERSION) {
     throw new BundleError('This project was saved by an incompatible version of Mockup Studio.');
@@ -67,5 +69,5 @@ export function parseProjectBundle(text: string): ParsedProjectBundle {
     }
     images.set(image.id, new Blob([decodeBase64(file.base64, image.name)], { type: file.mimeType }));
   }
-  return { snapshot, images };
+  return { scope, snapshot, images };
 }

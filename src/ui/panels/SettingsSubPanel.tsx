@@ -104,7 +104,7 @@ export function SettingsSubPanel() {
 
   const handleApplyImport = () => {
     if (!pending) {return;}
-    if (importKind === 'replace') {
+    if (effectiveKind === 'replace') {
       const confirmed = window.confirm(
         'Replace everything?\n\nScenes, libraries and images in this browser are replaced '
         + 'with the content of the file. This cannot be undone.',
@@ -113,13 +113,15 @@ export function SettingsSubPanel() {
     }
     setBusy(true);
     setMessage(null);
-    applyProjectImport(pending.parsed, importKind === 'replace' ? { kind: 'replace' } : { kind: 'merge', policy })
+    applyProjectImport(pending.parsed, effectiveKind === 'replace' ? { kind: 'replace' } : { kind: 'merge', policy })
       .catch((error: unknown) => {
         setMessage(`Import failed: ${messageOf(error)}`);
         setBusy(false);
       });
   };
 
+  const sceneOnly = pending?.parsed.scope === 'scene';
+  const effectiveKind: ImportKind = sceneOnly ? 'merge' : importKind;
   const collisionText = pending ? describeCollisions(pending.collisions) : '';
   const disabled = busy || resetting;
 
@@ -158,6 +160,9 @@ export function SettingsSubPanel() {
         {pending && (
           <div className="panel-stack">
             <p className="panel-hint">Import “{pending.fileName}”</p>
+            {sceneOnly ? (
+              <p className="panel-hint">This file holds one scene. It is added to your project.</p>
+            ) : (
             <PanelSelect
               label="Import mode"
               value={importKind}
@@ -165,7 +170,8 @@ export function SettingsSubPanel() {
               disabled={disabled}
               onChange={(value) => { setImportKind(value === 'merge' ? 'merge' : 'replace'); }}
             />
-            {importKind === 'merge' && (
+            )}
+            {effectiveKind === 'merge' && (
               <>
                 <p className="panel-hint">
                   {collisionText

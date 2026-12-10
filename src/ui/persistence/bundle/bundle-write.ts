@@ -4,6 +4,7 @@ import {
   BUNDLE_VERSION,
   BundleError,
   type BundleImage,
+  type BundleScope,
   type ProjectBundle,
 } from './bundle-format';
 
@@ -22,6 +23,7 @@ async function readBlobAsBase64(blob: Blob): Promise<string> {
 export async function buildProjectBundle(
   snapshot: ProjectSnapshot,
   getBlob: (imageId: string) => Blob | undefined,
+  scope: BundleScope = 'project',
   createdAt = new Date().toISOString(),
 ): Promise<ProjectBundle> {
   const images: Record<string, BundleImage> = {};
@@ -36,7 +38,7 @@ export async function buildProjectBundle(
   return {
     format: BUNDLE_FORMAT,
     bundleVersion: BUNDLE_VERSION,
-    scope: 'project',
+    scope,
     createdAt,
     data: snapshot,
     images,

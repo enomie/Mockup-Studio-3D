@@ -46,6 +46,11 @@ describe('project bundle', () => {
     expect(await (restored!).text()).toBe('hello image');
   });
 
+  it('keeps the scope of a scene bundle', async () => {
+    const bundle = await buildProjectBundle(snapshotWithImage(), () => new Blob(['x'], { type: 'image/png' }), 'scene');
+    expect(parseProjectBundle(serializeBundle(bundle)).scope).toBe('scene');
+  });
+
   it('fails to build when an image file is missing', async () => {
     await expect(buildProjectBundle(snapshotWithImage(), () => undefined)).rejects.toThrow(BundleError);
   });
@@ -58,7 +63,7 @@ describe('project bundle', () => {
     expect(() => parseProjectBundle('not json')).toThrow('not valid JSON');
     expect(parse({ hello: 1 })).toThrow('not a Mockup Studio project file');
     expect(parse({ ...bundle, bundleVersion: 99 })).toThrow('incompatible version');
-    expect(parse({ ...bundle, scope: 'scene' })).toThrow('whole project');
+    expect(parse({ ...bundle, scope: 'everything' })).toThrow('project or a scene');
     expect(parse({ ...bundle, data: { ...bundle.data, schemaVersion: 99 } })).toThrow('incompatible version');
     expect(parse({ ...bundle, data: { ...bundle.data, scenes: [] } })).toThrow('damaged');
     expect(parse({ ...bundle, images: {} })).toThrow('is missing');

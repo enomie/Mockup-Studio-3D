@@ -43,6 +43,8 @@ Code: `src/ui/persistence/*`.
   - Built-in-Materials/-Colors (`source: 'builtin'`) können nicht kopiert werden: bei Keep both bleibt der lokale Eintrag, bei Overwrite gewinnt der Import.
   - Das Ergebnis wird erst vollständig berechnet, dann geschrieben; die App lädt neu.
 
+- **Einzelne Scene** (Left Main Panel → Scenes → Editor → **Export**): lädt die aktive Scene mit `scope: 'scene'` herunter. Enthalten sind nur die User-Einträge, die sie braucht (Bilder, Materials, Colors, Environment, Light rig, Arrangement, Profile, Baked Assets), auch über andere Einträge hinweg (`bundle-closure.ts`: alle ID-Verweise werden bis zum Fixpunkt verfolgt). **Built-in-Einträge und deren Edits** reisen nicht mit, das Ziel hat die Built-ins. Der Import einer Scene-Datei ist immer **Merge**.
+
 Code: `src/ui/persistence/bundle/*` (inkl. `bundle-merge.ts`), `exportProjectFile` / `readProjectFile` / `previewImportCollisions` / `applyProjectImport` in `project-persistence.ts`, UI in `SettingsSubPanel.tsx`.
 
 ## Settings (Right Main Panel → „Settings“)

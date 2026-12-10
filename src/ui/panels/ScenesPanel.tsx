@@ -1,8 +1,9 @@
-import { Clapperboard, Plus, Trash2 } from 'lucide-react';
+import { Clapperboard, Download, Plus, Trash2 } from 'lucide-react';
 import { Icon } from '@/ui/components/Icon';
 import { PanelTextField } from '@/ui/components/PanelTextField';
 import { SubPanel } from '@/ui/components/SubPanel';
 import { SubPanelSection } from '@/ui/components/SubPanelSection';
+import { exportSceneFile } from '@/ui/persistence/project-persistence';
 import { addScene, removeScene, renameScene, switchScene } from '@/ui/store/app-store';
 import { useAppStore } from '@/ui/store/use-app-store';
 
@@ -58,6 +59,19 @@ export function ScenesPanel() {
             onChange={(name) => { renameScene(active.id, name); }}
           />
           <div className="material-editor-actions">
+            <button
+              type="button"
+              className="btn"
+              title="Download this scene with the images, materials and presets it uses"
+              onClick={() => {
+                exportSceneFile(active.id).catch((error: unknown) => {
+                  window.alert(`Export failed: ${error instanceof Error ? error.message : String(error)}`);
+                });
+              }}
+            >
+              <Icon icon={Download} size={16} strokeWidth={1.75} />
+              Export
+            </button>
             <button
               type="button"
               className="btn btn--danger"

@@ -14,11 +14,14 @@ export interface BundleImage {
   base64: string;
 }
 
-/** A whole project in one JSON file: the project snapshot plus the image files it uses. */
+/** `project`: everything; `scene`: one scene with the library entries it needs. */
+export type BundleScope = 'project' | 'scene';
+
+/** A project (or one scene of it) in one JSON file: the project snapshot plus the image files it uses. */
 export interface ProjectBundle {
   format: typeof BUNDLE_FORMAT;
   bundleVersion: number;
-  scope: 'project';
+  scope: BundleScope;
   createdAt: string;
   data: ProjectSnapshot;
   images: Record<string, BundleImage>;

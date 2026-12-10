@@ -10,6 +10,7 @@ import * as store from '@/ui/store/app-store-internals';
 import { captureSceneSession } from '@/ui/store/app-store-scenes';
 import { buildExportDownloadFilename } from '@/scene/export-image';
 import { triggerBlobDownload } from '@/ui/store/app-store-export';
+import { extractSceneSnapshot } from './bundle/bundle-closure';
 import { BUNDLE_FILE_EXTENSION, BundleError } from './bundle/bundle-format';
 import { findCollisions, mergeProjectSnapshots, type CollisionPolicy, type MergeCollisions } from './bundle/bundle-merge';
 import { parseProjectBundle, type ParsedProjectBundle } from './bundle/bundle-read';
@@ -220,6 +221,15 @@ export async function exportProjectFile(): Promise<void> {
   triggerBlobDownload(blob, buildExportDownloadFilename('mockup-project', BUNDLE_FILE_EXTENSION));
 }
 
+/** Downloads one scene with the user library entries it needs as a `.mockup.json` file. */
+export async function exportSceneFile(sceneId: string): Promise<void> {
+  const snapshot = extractSceneSnapshot(captureLiveSnapshot(), sceneId);
+  const bundle = await buildProjectBundle(snapshot, getImageBlob, 'scene');
+  const blob = new Blob([serializeBundle(bundle)], { type: 'application/json' });
+  const name = snapshot.scenes[0].name.replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase();
+  triggerBlobDownload(blob, buildExportDownloadFilename(`mockup-scene-${name || 'scene'}`, BUNDLE_FILE_EXTENSION));
+}
+
 export type ImportMode = { kind: 'replace' } | { kind: 'merge'; policy: CollisionPolicy };
 
 /** Reads and validates a project file without touching the current project. */
@@ -248,7 +258,7 @@ function resolveImport(parsed: ParsedProjectBundle, mode: ImportMode): ParsedPro
     if (!blob) {throw new BundleError(`The file of image "${image.name}" is missing.`);}
     images.set(image.id, blob);
   }
-  return { snapshot, images };
+  return { scope: parsed.scope, snapshot, images };
 }
 
 /**
