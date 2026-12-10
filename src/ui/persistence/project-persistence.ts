@@ -8,6 +8,11 @@ import { cloneArrangementPreset } from '@/scene/arrangement-types';
 import type { SceneApi, SceneSessionState } from '@/scene/scene-api';
 import * as store from '@/ui/store/app-store-internals';
 import { captureSceneSession } from '@/ui/store/app-store-scenes';
+import { buildExportDownloadFilename } from '@/scene/export-image';
+import { triggerBlobDownload } from '@/ui/store/app-store-export';
+import { BUNDLE_FILE_EXTENSION, BundleError } from './bundle/bundle-format';
+import { parseProjectBundle } from './bundle/bundle-read';
+import { buildProjectBundle, serializeBundle } from './bundle/bundle-write';
 import { getImageBlob, registerImageBlob } from './image-blob-registry';
 import {
   clearProjectDb,
@@ -192,5 +197,38 @@ export async function resetProject(): Promise<void> {
   stopAutosave();
   await saveChain;
   if (isProjectDbAvailable()) {await clearProjectDb();}
+  window.location.reload();
+}
+
+/** Downloads the whole project (scenes, libraries, user images) as one `.mockup.json` file. */
+export async function exportProjectFile(): Promise<void> {
+  const api = store.sceneApi;
+  if (!api) {throw new BundleError('The scene is not ready yet.');}
+  const snapshot = captureProjectSnapshot(store.state, captureSceneSession(api));
+  const bundle = await buildProjectBundle(snapshot, getImageBlob);
+  const blob = new Blob([serializeBundle(bundle)], { type: 'application/json' });
+  triggerBlobDownload(blob, buildExportDownloadFilename('mockup-project', BUNDLE_FILE_EXTENSION));
+}
+
+/**
+ * Replaces the whole saved project with the one in a bundle file, then reloads the app.
+ * The file is fully validated first; on any error the current project stays untouched.
+ */
+export async function importProjectFile(file: File): Promise<void> {
+  const { snapshot, images } = parseProjectBundle(await file.text());
+  if (!isProjectDbAvailable()) {throw new BundleError('This browser cannot store projects.');}
+
+  resetting = true;
+  stopAutosave();
+  try {
+    await saveChain;
+    const keepIds = new Set(images.keys());
+    const oldIds = await listImageBlobIds();
+    await writeProject(snapshot, images, oldIds.filter((id) => !keepIds.has(id)));
+  } catch (error) {
+    resetting = false;
+    startAutosave();
+    throw error;
+  }
   window.location.reload();
 }

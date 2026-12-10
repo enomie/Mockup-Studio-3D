@@ -29,6 +29,15 @@ Code: `src/scene/arrangement-types.ts`, `src/ui/store/app-store-arrangements.ts`
 
 Code: `src/ui/persistence/*`.
 
+## Projektdatei (Export / Import)
+
+- Settings → Project: **Export project…** lädt das ganze Projekt als **eine** Datei `mockup-project-<Zeitstempel>.mockup.json` herunter. **Import project…** ersetzt den kompletten lokalen Stand (nach Bestätigung) und lädt die App neu.
+- Inhalt: `format: 'mockup-studio-bundle'`, `bundleVersion`, `scope: 'project'`, `data` (= `ProjectSnapshot`, inkl. Built-in-Edits an Materials/Colors) und `images` (User-Bilder als Original-Bytes in Base64).
+- Import validiert **vollständig vor** dem Anwenden (JSON, Format, Versionen, Snapshot-Form, Bild-Dateien). Bei jedem Fehler bleibt das aktuelle Projekt unberührt und das Panel zeigt die Meldung.
+- Andere `bundleVersion` oder `schemaVersion` → Fehlermeldung, keine Migration.
+
+Code: `src/ui/persistence/bundle/*`, `exportProjectFile` / `importProjectFile` in `project-persistence.ts`.
+
 ## Settings (Right Main Panel → „Settings“)
 
 - **Reset all…** (mit Bestätigung) löscht beide IndexedDB-Stores und lädt die Seite neu. Danach ist alles im Werkszustand (Clothing, Default-Environment, …).
@@ -39,4 +48,4 @@ Code: `src/ui/persistence/*`.
 - **Schema-Wechsel:** Bei neuer `schemaVersion` wird der Speicherstand verworfen. Sobald echte Nutzerdaten existieren → Migration (`migrateProjectV1toV2`).
 - **Kamera nur gedreht:** Orbit erreicht den Store nicht immer und wird dann erst bei `pagehide` gespeichert.
 - **Scenes** (Arrangement + Environment + Light rig + Kamera) bauen auf diesen Typen auf → [`requirements-scenes.md`](./requirements-scenes.md).
-- **Export/Import** als Projektdatei (später, Settings-Panel).
+- **Export/Import einzelner Scenes und Library-Einträge**, Zusammenführen statt Ersetzen → [`plan-project-export-import.md`](../plans/plan-project-export-import.md).

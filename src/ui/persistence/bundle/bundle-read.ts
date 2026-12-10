@@ -1,0 +1,71 @@
+import { parseProjectSnapshot, PROJECT_SCHEMA_VERSION, type ProjectSnapshot } from '../project-snapshot';
+import { BUNDLE_FORMAT, BUNDLE_VERSION, BundleError } from './bundle-format';
+
+export interface ParsedProjectBundle {
+  snapshot: ProjectSnapshot;
+  /** File of every user image of the snapshot. */
+  images: Map<string, Blob>;
+}
+
+const IMAGE_MIME = /^image\/[a-z0-9.+-]+$/i;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function decodeBase64(base64: string, imageName: string): Uint8Array<ArrayBuffer> {
+  try {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) {bytes[index] = binary.charCodeAt(index);}
+    return bytes;
+  } catch {
+    throw new BundleError(`The file of image "${imageName}" is damaged.`);
+  }
+}
+
+/**
+ * Reads and fully validates a project bundle. Throws a `BundleError` with a readable message;
+ * nothing is applied by this function, so a failure never changes the current project.
+ */
+export function parseProjectBundle(text: string): ParsedProjectBundle {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new BundleError('This file is not valid JSON.');
+  }
+  if (!isRecord(raw) || raw.format !== BUNDLE_FORMAT) {
+    throw new BundleError('This is not a Mockup Studio project file.');
+  }
+  if (raw.bundleVersion !== BUNDLE_VERSION) {
+    throw new BundleError('This file was made by an incompatible version of Mockup Studio.');
+  }
+  if (raw.scope !== 'project') {
+    throw new BundleError('This file does not contain a whole project.');
+  }
+  if (isRecord(raw.data) && raw.data.schemaVersion !== PROJECT_SCHEMA_VERSION) {
+    throw new BundleError('This project was saved by an incompatible version of Mockup Studio.');
+  }
+  const snapshot = parseProjectSnapshot(raw.data);
+  if (!snapshot) {throw new BundleError('The project data in this file is damaged.');}
+
+  const files = isRecord(raw.images) ? raw.images : {};
+  const images = new Map<string, Blob>();
+  for (const image of snapshot.libraries.images) {
+    if (image.source !== 'user' || images.has(image.id)) {
+      throw new BundleError('The image list in this file is damaged.');
+    }
+    const file = files[image.id];
+    if (
+      !isRecord(file) ||
+      typeof file.base64 !== 'string' ||
+      typeof file.mimeType !== 'string' ||
+      !IMAGE_MIME.test(file.mimeType)
+    ) {
+      throw new BundleError(`The file of image "${image.name}" is missing.`);
+    }
+    images.set(image.id, new Blob([decodeBase64(file.base64, image.name)], { type: file.mimeType }));
+  }
+  return { snapshot, images };
+}
