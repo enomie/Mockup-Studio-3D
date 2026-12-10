@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { redoSceneChange, undoSceneChange } from '@/ui/store/app-store';
+import { getAppState, redoSceneChange, undoClothGrab, undoSceneChange } from '@/ui/store/app-store';
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {return false;}
@@ -16,6 +16,7 @@ export function useUndoRedoShortcuts(): void {
       const key = event.key.toLowerCase();
       if (key === 'z' && !event.shiftKey) {
         event.preventDefault();
+        if (getAppState().mode === 'grab' && undoClothGrab()) {return;}
         undoSceneChange();
       } else if ((key === 'z' && event.shiftKey) || (key === 'y' && !event.shiftKey)) {
         event.preventDefault();

@@ -1,6 +1,7 @@
 import { Vector2 } from 'three/webgpu';
 import { VIEWPORT_CLICK_DRAG_THRESHOLD_PX } from '@/constants';
 import type { CameraController } from './camera-controller';
+import type { ClothGrabController } from './cloth-grab-controller';
 import type { GizmoController } from './gizmo-controller';
 import type { SelectionController } from './selection-controller';
 
@@ -23,6 +24,12 @@ export class ViewportInputController {
   private pendingHitId: string | null | undefined = undefined;
   private gizmoConsumedPointer = false;
   private patchLengthDragging = false;
+  private grab: ClothGrabController | null = null;
+  private grabbing = false;
+
+  setGrabController(grab: ClothGrabController): void {
+    this.grab = grab;
+  }
 
   private readonly onPointerDown = (event: PointerEvent): void => {
     this.pointers.set(event.pointerId, new Vector2(event.clientX, event.clientY));
@@ -70,6 +77,15 @@ export class ViewportInputController {
       return;
     }
 
+    if (!this.camera.isSpaceDown() && this.grab?.begin(event)) {
+      event.preventDefault();
+      this.activePointerId = event.pointerId;
+      this.activeButton = 0;
+      this.grabbing = true;
+      this.domElement.setPointerCapture(event.pointerId);
+      return;
+    }
+
     if (this.gizmo.isPointerOverHandle()) {
       this.gizmoConsumedPointer = true;
       return;
@@ -88,7 +104,10 @@ export class ViewportInputController {
     if (this.selection.isPatchAddPointActive() && !this.dragStarted) {
       this.selection.hoverPatchAddPointAt(event.clientX, event.clientY);
     }
-    if (!this.pointers.has(event.pointerId)) {return;}
+    if (!this.pointers.has(event.pointerId)) {
+      this.grab?.hover(event);
+      return;
+    }
 
     this.pointers.set(event.pointerId, new Vector2(event.clientX, event.clientY));
 
@@ -98,6 +117,10 @@ export class ViewportInputController {
     }
 
     if (this.activePointerId !== event.pointerId) {return;}
+    if (this.grabbing) {
+      this.grab?.move(event);
+      return;
+    }
     if (this.patchLengthDragging) {
       this.selection.updatePatchLengthDragAt(event.clientX, event.clientY);
       return;
@@ -151,6 +174,15 @@ export class ViewportInputController {
     }
 
     if (this.activePointerId !== event.pointerId) {return;}
+
+    if (this.grabbing) {
+      this.grab?.end();
+      if (this.domElement.hasPointerCapture(event.pointerId)) {
+        this.domElement.releasePointerCapture(event.pointerId);
+      }
+      this.resetPointerState();
+      return;
+    }
 
     if (this.patchLengthDragging) {
       this.selection.endPatchLengthDrag();
@@ -233,5 +265,6 @@ export class ViewportInputController {
     this.pendingHitId = undefined;
     this.gizmoConsumedPointer = false;
     this.patchLengthDragging = false;
+    this.grabbing = false;
   }
 }

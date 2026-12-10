@@ -1,4 +1,6 @@
 import { markEditorHelper } from './export-hide-helpers';
+import { ClothGrabController } from './cloth-grab-controller';
+import type { ClothGrabSettings } from '@/scene/cloth-grab';
 import type { ArrangementContent } from '@/scene/arrangement-types';
 import {
   SceneHistoryController,
@@ -149,6 +151,7 @@ export class MockupEngine implements SceneApi {
   private readonly listeners = new Set<SceneApiListener>();
 
   private appMode: AppMode = 'select';
+  private readonly clothGrab: ClothGrabController;
   private cameraSlots: [CameraSlot, CameraSlot, CameraSlot] = [null, null, null];
   private disposed = false;
   private lastTime = performance.now();
@@ -265,6 +268,15 @@ export class MockupEngine implements SceneApi {
 
     this.cameras.attach(renderer.domElement);
 
+    this.clothGrab = new ClothGrabController({
+      domElement: renderer.domElement,
+      scene,
+      getCamera: () => cameras.camera,
+      participant: fabricClothSimulation,
+      isActive: () => this.appMode === 'grab' && worldPhysics.getPhase() === 'paused',
+      invalidate: () => { this.invalidateViewport(); },
+      onStrokeEnd: () => { this.emit(); },
+    });
     this.resizeObserver = new ResizeObserver(() => { this.handleResize(); });
     this.resizeObserver.observe(container);
     this.handleResize();
@@ -343,6 +355,7 @@ export class MockupEngine implements SceneApi {
     const selection = new SelectionController(renderer.domElement, registry);
     const selectionHighlight = new SelectionHighlight(registry, lightingSystem);
 
+    const viewportInput = new ViewportInputController(renderer.domElement, cameras, selection, gizmo);
     const engine = new MockupEngine(
       container,
       renderer,
@@ -364,16 +377,12 @@ export class MockupEngine implements SceneApi {
       gizmo,
       selection,
       selectionHighlight,
-      new ViewportInputController(
-        renderer.domElement,
-        cameras,
-        selection,
-        gizmo,
-      ),
+      viewportInput,
       viewportPipeline,
       viewportHelpersSystem,
     );
 
+    viewportInput.setGrabController(engine.clothGrab);
     selection.setCameraProvider(() => cameras.camera);
     selection.setLightPickablesProvider(() => lightingSystem.getPickables());
     selection.setPatchPickablesProvider(
@@ -463,6 +472,7 @@ export class MockupEngine implements SceneApi {
   setMode(mode: AppMode): void {
     this.commitVisualState(() => {
       this.appMode = mode;
+      if (mode !== 'grab') {this.clothGrab.hideRing();}
       this.gizmoInteraction.refresh();
     });
   }
@@ -1153,6 +1163,26 @@ export class MockupEngine implements SceneApi {
     this.emit();
   }
 
+  setClothGrabSettings(settings: ClothGrabSettings): void {
+    this.clothGrab.setSettings(settings);
+  }
+
+  hasClothGrabEdits(): boolean {
+    return this.fabricClothSimulation.hasGrabEdits();
+  }
+
+  hasFrozenCloth(): boolean {
+    return this.worldPhysics.getPhase() === 'paused' &&
+      this.fabricClothSimulation.getGrabbableCloths().length > 0;
+  }
+
+  /** Takes back the last hand-shaping stroke; false when there is none. */
+  undoClothGrab(): boolean {
+    const undone = this.fabricClothSimulation.undoGrab();
+    if (undone) {this.invalidateViewport();}
+    return undone;
+  }
+
   resetWorldPhysics(): void {
     this.worldPhysics.reset();
     this.invalidateViewport();
@@ -1363,6 +1393,7 @@ export class MockupEngine implements SceneApi {
     this.detachHistoryInput();
     this.profileRebuild.dispose();
     this.viewportInput.dispose();
+    this.clothGrab.dispose();
     this.patchAddPoint.dispose();
     this.selectionHighlight.dispose();
     this.selection.dispose();

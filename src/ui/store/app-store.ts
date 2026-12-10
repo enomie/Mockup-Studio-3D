@@ -122,6 +122,9 @@ export {
   startWorldPhysics,
   toggleWorldPhysicsPause,
   resetWorldPhysics,
+  setClothGrabSettings,
+  canGrabCloth,
+  undoClothGrab,
 } from './app-store-physics';
 
 export {

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { VIEWPORT_TOOL_BY_KEY } from '@/ui/shell/viewport-tools';
-import { setMode } from '@/ui/store/app-store';
+import { canGrabCloth, getAppState, setClothGrabSettings, setMode } from '@/ui/store/app-store';
+import { CLOTH_GRAB_RADIUS_RANGE } from '@/scene/cloth-grab';
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {return false;}
@@ -17,10 +18,21 @@ export function useViewportToolShortcuts(): void {
       if (isEditableTarget(event.target)) {return;}
 
       const key = event.key.toLowerCase();
+      const { mode: activeMode, clothGrab } = getAppState();
+      if (activeMode === 'grab' && (key === '[' || key === ']' || key === 'escape')) {
+        event.preventDefault();
+        if (key === 'escape') {setMode('select');}
+        else {
+          const delta = (key === ']' ? 1 : -1) * CLOTH_GRAB_RADIUS_RANGE.step;
+          setClothGrabSettings({ radiusM: clothGrab.radiusM + delta });
+        }
+        return;
+      }
       if (!(key in VIEWPORT_TOOL_BY_KEY)) {return;}
       const mode = VIEWPORT_TOOL_BY_KEY[key];
 
       event.preventDefault();
+      if (mode === 'grab' && !canGrabCloth()) {return;}
       setMode(mode);
     };
 

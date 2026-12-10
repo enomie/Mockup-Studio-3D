@@ -1704,3 +1704,12 @@ The first `silk-fine` shader (30 threads x tileScale 20, strict over/under) look
 
 - Helpers in the main scene are tagged with `markEditorHelper`; the capture hides tagged objects and restores them.
 - New helper objects must be tagged. Rejected: a hand-maintained list of controllers in the capture host.
+
+## Grab: shaping a frozen cloth by hand (2026-12-10)
+
+- Tool `G` on a frozen cloth. While dragging, the whole cloth runs its normal fabric physics and a small patch is
+  held at the pointer; after release it settles for a second and is frozen again.
+- Shift lifts vertically, Alt smooths, [ ] change the grip size, Ctrl/Cmd+Z takes back a stroke
+  (own stack in the cloth session, not the scene history). Physics Start/Unfreeze/Reset ask before discarding.
+- Rejected: simulating only a radius without gravity (first version). It produced sharp spikes, not silk.
+- No self-collision; the shape is only saved by baking.

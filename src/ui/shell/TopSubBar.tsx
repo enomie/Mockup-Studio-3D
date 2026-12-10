@@ -1,6 +1,13 @@
 import { Icon } from '@/ui/components/Icon';
 import { ClipboardPaste, Copy, CopyPlus, Redo2, Scissors, Undo2 } from 'lucide-react';
-import { redoSceneChange, setMode, undoSceneChange } from '@/ui/store/app-store';
+import {
+  canGrabCloth,
+  redoSceneChange,
+  setClothGrabSettings,
+  setMode,
+  undoSceneChange,
+} from '@/ui/store/app-store';
+import { CLOTH_GRAB_RADIUS_RANGE } from '@/scene/cloth-grab';
 import { useAppStore } from '@/ui/store/use-app-store';
 import {
   copySelection,
@@ -19,6 +26,8 @@ import { VIEWPORT_TOOLS, viewportToolLabel } from './viewport-tools';
 
 export function TopSubBar() {
   const mode = useAppStore((s) => s.mode);
+  const clothGrab = useAppStore((s) => s.clothGrab);
+  const grabAvailable = useAppStore((s) => s.physics.worldPhysicsPhase === 'paused') && canGrabCloth();
   const activeSceneName = useAppStore(
     (s) => s.scenes.find((entry) => entry.id === s.activeSceneId)?.name ?? '',
   );
@@ -57,7 +66,10 @@ export function TopSubBar() {
       <div className="viewport-tools" role="toolbar" aria-label="Viewport tools">
         {VIEWPORT_TOOLS.map((tool) => {
           const active = mode === tool.id;
-          const label = viewportToolLabel(tool);
+          const disabled = tool.id === 'grab' && !grabAvailable;
+          const label = disabled
+            ? `${viewportToolLabel(tool)}: freeze a cloth first (Physics)`
+            : viewportToolLabel(tool);
           return (
             <button
               key={tool.id}
@@ -66,6 +78,7 @@ export function TopSubBar() {
               aria-label={label}
               aria-pressed={active}
               title={label}
+              disabled={disabled}
               onClick={() => { setMode(tool.id); }}
             >
               <Icon icon={tool.icon} />
@@ -73,6 +86,22 @@ export function TopSubBar() {
             </button>
           );
         })}
+        {mode === 'grab' && (
+          <div className="viewport-tools__options">
+            <label>
+              Grip
+              <input
+                type="range"
+                min={CLOTH_GRAB_RADIUS_RANGE.min}
+                max={CLOTH_GRAB_RADIUS_RANGE.max}
+                step={CLOTH_GRAB_RADIUS_RANGE.step}
+                value={clothGrab.radiusM}
+                onChange={(e) => { setClothGrabSettings({ radiusM: Number(e.target.value) }); }}
+              />
+              {Math.round(clothGrab.radiusM * 100)} cm
+            </label>
+          </div>
+        )}
       </div>
 
       <div className="top-bar__history">

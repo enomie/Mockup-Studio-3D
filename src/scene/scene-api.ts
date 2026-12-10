@@ -1,3 +1,4 @@
+import type { ClothGrabSettings } from './cloth-grab';
 import type { SelectionGroupState } from '@/engine/gizmo-interaction-controller';
 import type { PatchPointGroupState } from '@/engine/triangle-patch-gizmo-controller';
 import type { ArrangementContent } from './arrangement-types';
@@ -45,7 +46,7 @@ export type {
   
 } from './entity-types';
 
-export type AppMode = 'select' | 'translate' | 'rotate' | 'scale' | 'place-texture' | 'export';
+export type AppMode = 'select' | 'translate' | 'rotate' | 'scale' | 'grab' | 'place-texture' | 'export';
 
 export interface EnvironmentState {
   skyEnabled: boolean;
@@ -197,6 +198,10 @@ export interface SceneApi {
   stopPhysicsRigidTest(): void;
   startWorldPhysics(): void;
   toggleWorldPhysicsPause(): void;
+  setClothGrabSettings(settings: ClothGrabSettings): void;
+  hasClothGrabEdits(): boolean;
+  hasFrozenCloth(): boolean;
+  undoClothGrab(): boolean;
   resetWorldPhysics(): void;
   applyEnvironment(state: EnvironmentState): void;
   applyEnvironmentSnapshot(snapshot: EnvironmentSnapshot): void;

@@ -15,6 +15,7 @@ export function StatusBar() {
       <span>Perspective</span>
       <span className="status-bar__sep">·</span>
       <span>{modeLabel}</span>
+      {mode === 'grab' && <span>Drag: move · Shift: lift · Alt: flatten · [ ]: grip size · Esc: done</span>}
       <span className="status-bar__sep">·</span>
       <span>FPS —</span>
       <span className="status-bar__spacer" aria-hidden="true" />

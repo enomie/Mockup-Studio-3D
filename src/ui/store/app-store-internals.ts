@@ -1,3 +1,4 @@
+import { DEFAULT_CLOTH_GRAB_SETTINGS, type ClothGrabSettings } from '@/scene/cloth-grab';
 import type { SelectionGroupState } from '@/engine/gizmo-interaction-controller';
 import type { PatchPointGroupState } from '@/engine/triangle-patch-gizmo-controller';
 import type { ProfileEntry } from '@/scene/profile-library';
@@ -85,6 +86,7 @@ import type {
 export interface AppState {
   webgpuAvailable: boolean;
   mode: AppMode;
+  clothGrab: ClothGrabSettings;
   lighting: LightingSettings;
   skyEnabled: boolean;
   skyHorizonColor: Rgb;
@@ -183,6 +185,7 @@ export function setSceneSwitchInFlight(value: boolean): void {
 export let state: AppState = {
   webgpuAvailable: false,
   mode: 'select',
+  clothGrab: { ...DEFAULT_CLOTH_GRAB_SETTINGS },
   lighting: cloneLightingSettings(lighting),
   skyEnabled: environment.skyEnabled,
   skyHorizonColor: { ...environment.skyHorizonColor },

@@ -1,10 +1,20 @@
 import {
   defaultFabricClothParams,
+  FABRIC_CLOTH_REST_PLANE_XY_ATTR,
   isFabricClothAssetKind,
   type FabricClothSimParams,
 } from '@/scene/asset-fabric-cloth';
+import { verletParamsFromFabricCloth } from '@/physics/cloth/verlet-params';
 import { buildSceneColliderSnapshot } from '@/physics/cloth/build-scene-collider-snapshot';
 import type { EntityRegistry } from './entity-registry';
+import {
+  beginClothGrip,
+  flattenCloth,
+  freezeClothGrab,
+  stepClothGrab,
+  type ClothGrabTarget,
+  type ClothGrip,
+} from './fabric-cloth-grab';
 import { FabricClothPinSet } from './fabric-cloth-pins';
 import {
   applyPinWorldPositionsToBinding,
@@ -20,7 +30,14 @@ import {
 } from './fabric-cloth-verlet-session';
 import { Mesh, type Object3D, type Scene } from 'three/webgpu';
 
+const GRAB_UNDO_LIMIT = 40;
+/** Frames the released cloth keeps falling before it is frozen again. */
+const GRAB_SETTLE_FRAMES = 60;
+
 interface SessionEntry {
+  grip?: ClothGrip | null;
+  /** Frames left until a released cloth is frozen again. */
+  settle?: number;
   binding: FabricClothVerletBinding;
   pinSet: FabricClothPinSet;
 }
@@ -44,6 +61,119 @@ export class FabricClothSimulationParticipant {
     private readonly registry: EntityRegistry,
     private readonly scene: Scene,
   ) {}
+
+  /** Positions before each hand-shaping stroke, newest last. */
+  private grabUndo: { entityId: string; pos: Float32Array }[] = [];
+
+  getGrabbableCloths(): { entityId: string; mesh: Mesh }[] {
+    return [...this.entries].map(([entityId, entry]) => ({ entityId, mesh: entry.binding.clothMesh }));
+  }
+
+  nearestVertex(entityId: string, candidates: readonly number[], point: readonly number[]): number | null {
+    const binding = this.entries.get(entityId)?.binding;
+    if (!binding) {return null;}
+    const distance = (i: number) => Math.hypot(
+      binding.pos[i * 3] - point[0], binding.pos[i * 3 + 1] - point[1], binding.pos[i * 3 + 2] - point[2],
+    );
+    const inGrid = candidates.map((i) => i % binding.numVertices);
+    return inGrid.reduce((best, i) => (distance(i) < distance(best) ? i : best), inGrid[0]);
+  }
+
+  /** Holds a patch around the vertex and returns its world position. */
+  beginGrab(entityId: string, vertex: number, radiusM: number): [number, number, number] | null {
+    const entry = this.entries.get(entityId);
+    if (!entry) {return null;}
+    this.saveGrabUndo(entityId, entry);
+    entry.grip = beginClothGrip(this.grabTarget(entry), vertex, radiusM);
+    entry.settle = 0;
+    return entry.grip.start;
+  }
+
+  moveGrab(entityId: string, to: readonly [number, number, number]): void {
+    const grip = this.entries.get(entityId)?.grip;
+    if (grip) {grip.to = [...to];}
+  }
+
+  releaseGrab(entityId: string): void {
+    const entry = this.entries.get(entityId);
+    if (!entry?.grip) {return;}
+    entry.grip = null;
+    entry.settle = GRAB_SETTLE_FRAMES;
+  }
+
+  /** Advances held and settling cloths by one frame; false when everything is frozen. */
+  stepGrab(): boolean {
+    let busy = false;
+    for (const [entityId, entry] of this.entries) {
+      const runtime = this.registry.getRuntime(entityId);
+      if (!runtime || (!entry.grip && !entry.settle)) {continue;}
+      const fabric = runtime.entity.fabricClothParams ?? defaultFabricClothParams();
+      const target = this.grabTarget(entry);
+      stepClothGrab(target, entry.grip ?? null, verletParamsFromFabricCloth({
+        physics: fabric.physics,
+        sim: fabric.sim,
+        sceneColliders: buildSceneColliderSnapshot(this.registry, { worldSessionActive: true }),
+        cornerIndexMap: entry.binding.cornerIndexMap,
+        pinPositionsWorld: pinPositionsWorldFromEntity(runtime.object, fabric.sim),
+      }));
+      if (!entry.grip) {
+        entry.settle = (entry.settle ?? 1) - 1;
+        if (entry.settle <= 0) {freezeClothGrab(target);}
+      }
+      flushBindingPlane(entry.binding);
+      busy = true;
+    }
+    return busy;
+  }
+
+  /** Smooths around a vertex; `newStroke` records an undo step. */
+  flattenGrab(entityId: string, vertex: number, radiusM: number, newStroke: boolean): void {
+    const entry = this.entries.get(entityId);
+    if (!entry) {return;}
+    if (newStroke) {this.saveGrabUndo(entityId, entry);}
+    flattenCloth(this.grabTarget(entry), vertex, radiusM);
+    flushBindingPlane(entry.binding);
+  }
+
+  private saveGrabUndo(entityId: string, entry: SessionEntry): void {
+    this.grabUndo = [
+      ...this.grabUndo.slice(1 - GRAB_UNDO_LIMIT),
+      { entityId, pos: entry.binding.pos.slice() },
+    ];
+  }
+
+  hasGrabEdits(): boolean {
+    return this.grabUndo.length > 0;
+  }
+
+  undoGrab(): boolean {
+    const step = this.grabUndo.pop();
+    const entry = step ? this.entries.get(step.entityId) : undefined;
+    if (!step || !entry) {return false;}
+    entry.grip = null;
+    entry.settle = 0;
+    entry.binding.pos.set(step.pos);
+    entry.binding.oldPos.set(step.pos);
+    flushBindingPlane(entry.binding);
+    return true;
+  }
+
+  private grabTarget(entry: SessionEntry): ClothGrabTarget {
+    const { binding } = entry;
+    return {
+      nx: binding.grid.nx,
+      restPlane: binding.clothMesh.geometry.getAttribute(FABRIC_CLOTH_REST_PLANE_XY_ATTR).array,
+      state: {
+        numVertices: binding.numVertices,
+        pos: binding.pos,
+        oldPos: binding.oldPos,
+        pinnedFlags: binding.pinnedFlags,
+        constraints: binding.constraints,
+        contactFlags: binding.contactFlags,
+        contactNormals: binding.contactNormals,
+      },
+    };
+  }
 
   spawnSessionDynamics(): void {
     this.clearSessionDynamics();
@@ -96,6 +226,7 @@ export class FabricClothSimulationParticipant {
   removeOne(entityId: string): void {
     const entry = this.entries.get(entityId);
     if (!entry) {return;}
+    this.grabUndo = this.grabUndo.filter((step) => step.entityId !== entityId);
     restoreFabricClothVerletMesh(entry.binding);
     entry.pinSet.dispose();
     this.entries.delete(entityId);

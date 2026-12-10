@@ -121,6 +121,20 @@
   gap: var(--space-1);
 }
 
+.viewport-tools__options {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: var(--space-3);
+  white-space: nowrap;
+}
+
+.viewport-tools__options label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 .viewport-tools {
   grid-column: 2;
   display: flex;
