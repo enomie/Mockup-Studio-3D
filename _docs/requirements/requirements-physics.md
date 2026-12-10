@@ -160,7 +160,7 @@ Kurzzeitiges numerisches Zittern beim Stillstand ist tolerierbar; Rapier **`slee
 1. **Right → Physics** Panel offen; mindestens ein **`fabric-cloth`** in der Szene.
 2. **Start** — World physics **`simulating`**; Tuch drapiert.
 3. **Freeze** — Phase **`paused`**; Pose bleibt sichtbar (grobes Sim-Mesh).
-4. Im **Viewport** das zu backende Tuch **mit der Maus selektieren** (Raycast/Pick wie üblich; bei mehreren Tüchern explizit das richtige).
+4. Optional **Grab** (Falten von Hand). Bei mehreren Tüchern das zu backende selektieren.
 5. **Bake** im Physics-Panel — neuer **User-Asset**-Eintrag in **Left → Assets**; er steht an Stelle der Quell-Instanz in der Szene, diese ist ausgeblendet (`paused`).
 
 **Selektion** ist bei nur einem Tuch nicht nötig. **Bake** während **`simulating`**: **nicht**.
