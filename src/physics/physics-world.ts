@@ -38,16 +38,10 @@ export interface DynamicRigidColliderOptions {
   restitution?: number;
 }
 
-export interface ManagedSoftBody {
-  handle: number;
-  body: RAPIER.SoftBody;
-}
-
 export class PhysicsWorld {
   private readonly world: RAPIER.World;
   private readonly bodies = new Map<string, PhysicsBody>();
   private readonly dynamicBodies: PhysicsBody[] = [];
-  private readonly softBodies = new Map<string, ManagedSoftBody>();
   private gravityScale = DEFAULT_GRAVITY_SCALE;
   private accumulator = 0;
   private disposed = false;
@@ -182,34 +176,8 @@ export class PhysicsWorld {
     return this.dynamicBodies.length > 0;
   }
 
-  hasSoftBodies(): boolean {
-    return this.softBodies.size > 0;
-  }
-
   needsSimulationStep(): boolean {
-    return this.hasDynamicBodies() || this.hasSoftBodies();
-  }
-
-  createSoftBody(id: string, desc: RAPIER.SoftBodyDesc): RAPIER.SoftBody {
-    this.removeSoftBody(id);
-    const body = this.world.softBodies.createSoftBody(
-      this.world.bodies,
-      this.world.colliders,
-      desc,
-    );
-    this.softBodies.set(id, { handle: body.handle, body });
-    return body;
-  }
-
-  getSoftBody(id: string): RAPIER.SoftBody | undefined {
-    return this.softBodies.get(id)?.body;
-  }
-
-  removeSoftBody(id: string): void {
-    const entry = this.softBodies.get(id);
-    if (!entry) {return;}
-    this.world.removeSoftBody(entry.body);
-    this.softBodies.delete(id);
+    return this.hasDynamicBodies();
   }
 
   getGravityScale(): number {
@@ -225,9 +193,6 @@ export class PhysicsWorld {
     if (this.disposed) {return;}
     this.disposed = true;
 
-    for (const id of [...this.softBodies.keys()]) {
-      this.removeSoftBody(id);
-    }
     for (const body of this.bodies.values()) {
       body.dispose();
     }
@@ -237,8 +202,8 @@ export class PhysicsWorld {
   }
 
   /**
-   * Sole path for dynamic rigid bodies — block, fabric plane, rigid test (do not spawn elsewhere).
-   * CCD stays on for all session dynamics v1 (small test cubes, falling blocks, fabric plane).
+   * Sole path for dynamic rigid bodies — block, rigid test (do not spawn elsewhere).
+   * CCD stays on for all session dynamics v1 (small test cubes, falling blocks).
    */
   private createDynamicRigidBody(pose: PhysicsTransform): RAPIER.RigidBody {
     return this.world.createRigidBody(

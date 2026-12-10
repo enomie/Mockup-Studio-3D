@@ -7,7 +7,7 @@ import type { AssetEntity } from './entity-types';
 import { isRigidPrimitiveAssetKind } from './rigid-primitive-asset';
 import { resolvePhysicsBodyMode } from './physics-rigid-body';
 
-/** Fabric cloth — spawns a Rapier SoftBody cloth when world physics starts. */
+/** Fabric cloth — joins the CPU Verlet simulation when world physics starts. */
 export function isFabricClothWorldPhysicsEntity(entity: AssetEntity): boolean {
   return isFabricClothAssetKind(entity.assetKind);
 }

@@ -53,7 +53,7 @@ function findFabricClothMesh(root: Object3D): Mesh | null {
   return found;
 }
 
-/** CPU Verlet fabric cloth during world physics session (replaces Rapier SoftBody). */
+/** CPU Verlet fabric cloth during world physics session. */
 export class FabricClothSimulationParticipant {
   private readonly entries = new Map<string, SessionEntry>();
 
