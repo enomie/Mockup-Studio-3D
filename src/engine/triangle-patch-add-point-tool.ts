@@ -1,3 +1,4 @@
+import { markEditorHelper } from './export-hide-helpers';
 import {
   BufferGeometry,
   Line,
@@ -127,6 +128,7 @@ export class TrianglePatchAddPointTool {
     this.preview.renderOrder = 1000;
     this.preview.frustumCulled = false;
     this.preview.visible = false;
+    markEditorHelper(this.preview);
     scene.add(this.preview);
 
     const lineMaterial = new LineBasicNodeMaterial({
@@ -151,6 +153,7 @@ export class TrianglePatchAddPointTool {
     this.selectedLine.renderOrder = 998;
     this.selectedLine.frustumCulled = false;
     this.selectedLine.visible = false;
+    markEditorHelper(this.selectedLine);
     scene.add(this.selectedLine);
 
     for (let e = 0; e < MAX_PATCH_EDGES; e++) {
@@ -159,6 +162,7 @@ export class TrianglePatchAddPointTool {
       line.renderOrder = 997;
       line.frustumCulled = false;
       line.visible = false;
+      markEditorHelper(line);
       scene.add(line);
       this.edgeLines.push(line);
     }

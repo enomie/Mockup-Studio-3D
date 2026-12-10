@@ -1,8 +1,9 @@
-import { Color, type WebGPURenderer } from 'three/webgpu';
+import { Color, type Scene, type WebGPURenderer } from 'three/webgpu';
 import { EXPORT_JPEG_QUALITY } from '@/constants';
 import type { CaptureViewportImageOptions } from '@/scene/export-image';
 import type { CameraController } from './camera-controller';
 import type { EnvironmentSystem } from './environment-system';
+import { hideEditorHelpers } from './export-hide-helpers';
 import type { GizmoController } from './gizmo-controller';
 import type { LightingSystem } from './lighting/lighting-system';
 
@@ -10,6 +11,7 @@ export interface MockupEngineCaptureHost {
   renderer: WebGPURenderer;
   cameras: CameraController;
   gizmo: GizmoController;
+  scene: Scene;
   environment: EnvironmentSystem;
   lighting: LightingSystem;
   pushExportHidePhysicsTest: () => void;
@@ -56,6 +58,7 @@ export async function captureViewportImageFromEngine(
   const popOutputSize = options.outputSize
     ? host.pushExportOutputSize(options.outputSize.width, options.outputSize.height)
     : null;
+  const restoreEditorHelpers = hideEditorHelpers(host.scene);
 
   try {
     host.renderViewportFrame({ skyEnabled: includeSky, transparentBackground });
@@ -81,6 +84,7 @@ export async function captureViewportImageFromEngine(
       );
     });
   } finally {
+    restoreEditorHelpers();
     popOutputSize?.();
     host.popExportShadowQuality();
     host.popExportHidePhysicsTest();

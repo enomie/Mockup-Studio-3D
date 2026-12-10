@@ -1,3 +1,4 @@
+import { markEditorHelper } from '../export-hide-helpers';
 import {
   Group,
   type LineBasicNodeMaterial,
@@ -64,6 +65,7 @@ function createSpotBeamHelper(light: SpotLight, scene: Object3D): SpotLightHelpe
   spotBeam.cone.renderOrder = VIEWPORT_HELPER_RENDER_ORDER;
   spotBeam.cone.castShadow = false;
   spotBeam.cone.receiveShadow = false;
+  markEditorHelper(spotBeam);
   scene.add(spotBeam);
   return spotBeam;
 }

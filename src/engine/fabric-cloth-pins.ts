@@ -1,3 +1,4 @@
+import { markEditorHelper } from './export-hide-helpers';
 import {
   Mesh,
   MeshStandardMaterial,
@@ -31,6 +32,7 @@ export class FabricClothPinSet {
       pinMesh.userData.assetMeshRole = FABRIC_CLOTH_PIN_MESH_ROLE;
       pinMesh.userData.fabricClothEntityId = entityId;
       pinMesh.userData.cornerIndex = c;
+      markEditorHelper(pinMesh);
       this.scene.add(pinMesh);
       this.pinAnchors.push(pinMesh);
     }

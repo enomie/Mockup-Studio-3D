@@ -1,3 +1,4 @@
+import { markEditorHelper } from '../export-hide-helpers';
 import { Group, Mesh, type Material, type Scene } from 'three/webgpu';
 import { SCENE_DEFAULTS } from '@/config/scene-defaults';
 import type { ViewportHelpersState } from '@/scene/scene-api';
@@ -23,6 +24,7 @@ export class ViewportHelpersSystem {
     this.root.add(this.quadrantGrid);
     this.root.add(this.worldOrigin);
     this.root.add(this.compassArrows);
+    markEditorHelper(this.root);
     scene.add(this.root);
     this.applyVisibility();
   }

@@ -1,3 +1,4 @@
+import { markEditorHelper } from './export-hide-helpers';
 import type { Vec3 } from '@/scene/entity-types';
 import {
   BufferGeometry,
@@ -233,6 +234,7 @@ export class TrianglePatchGizmoController {
     this.registry = registry;
     this.helperGroup = new Group();
     this.helperGroup.name = 'PatchGizmoHelperGroup';
+    markEditorHelper(this.helperGroup);
     this.scene.add(this.helperGroup);
     this.helperGroup.visible = false;
     this.groupPivot.name = 'PatchPointGroupPivot';

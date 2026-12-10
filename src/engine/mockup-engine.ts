@@ -1,3 +1,4 @@
+import { markEditorHelper } from './export-hide-helpers';
 import type { ArrangementContent } from '@/scene/arrangement-types';
 import {
   SceneHistoryController,
@@ -221,6 +222,7 @@ export class MockupEngine implements SceneApi {
       duplicateForAltDrag: (entityIds) => { this.duplicateInPlaceForDrag(entityIds); },
     });
 
+    markEditorHelper(gizmo.getHelper());
     scene.add(gizmo.getHelper());
     this.gizmoInteraction.refresh();
 
@@ -1340,6 +1342,7 @@ export class MockupEngine implements SceneApi {
         renderer: this.renderer,
         cameras: this.cameras,
         gizmo: this.gizmo,
+        scene: this.scene,
         environment: this.environment,
         lighting: this.lighting,
         pushExportHidePhysicsTest: () => { this.rigidTest.pushExportHide(); },

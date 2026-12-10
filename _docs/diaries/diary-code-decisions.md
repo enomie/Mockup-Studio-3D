@@ -1699,3 +1699,8 @@ The first `silk-fine` shader (30 threads x tileScale 20, strict over/under) look
   with brush streaks crossed at 90° and tiny flecks. No sheen, no clearcoat.
 - Rejected: sheen + clearcoat and partial metalness; their white highlights washed out the print.
 - Note: saved projects keep a copy of every built-in material, so changed code defaults do not reach them.
+
+## Editor helpers are left out of image exports (2026-12-10)
+
+- Helpers in the main scene are tagged with `markEditorHelper`; the capture hides tagged objects and restores them.
+- New helper objects must be tagged. Rejected: a hand-maintained list of controllers in the capture host.

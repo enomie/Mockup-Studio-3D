@@ -30,7 +30,7 @@ Klickpunkte hängen von der Fenstergröße ab. Immer erst Screenshot oder `find`
 6. **Export:** Export-Button oben. 1:1 ergibt 3840×3840 PNG (ca. 10 MB). Für Transparenz zusätzlich
    „Contact shadows only“, sonst füllt der Boden das Bild.
 
-Die blaue Kugel an der hängenden Ecke ist der Pin-Marker. Vor einem Shop-Bild prüfen, ob er mit im Export ist.
+Bedienhilfen (Gimbal, Pin-Kugel, Griffe, Raster) werden beim Export ausgeblendet (`src/engine/export-hide-helpers.ts`).
 
 ## 4. Default-Szene „Clothing“
 Definiert in `src/data/builtin-arrangements.ts`:
