@@ -18,7 +18,7 @@ export const BUILTIN_ARRANGEMENT_DEFAULT_ID = BUILTIN_ARRANGEMENT_CLOTHING_ID;
 /** Edge length of the square silk scarf in the clothing arrangement. */
 const CLOTHING_CLOTH_WIDTH_M = 0.9;
 
-/** Sphere on ground + silk-draping cloth with brushed look, back right corner pinned, elevated for physics/cloth staging. */
+/** Sphere on ground + silk fabric cloth, back right corner pinned, elevated for physics/cloth staging. */
 const CLOTHING_ASSETS: readonly ArrangementSpawn[] = [
   { assetKind: 'sphere', position: { x: 0.171, z: -0.173 }, sphereParams: { radiusM: 0.19 } },
   {
@@ -31,7 +31,7 @@ const CLOTHING_ASSETS: readonly ArrangementSpawn[] = [
     fabricPhysicsPreset: 'silk',
     borderWidthM: 0.003,
     materialSlot: 'fabricClothMaterialId',
-    materialId: MATERIAL_ALUMINUM_BRUSHED_ID,
+    materialId: 'material-silk',
   },
 ];
 

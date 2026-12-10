@@ -65,10 +65,11 @@ describe('material spec', () => {
     expect(spec.anisotropy).toBeDefined();
   });
 
-  it('silk is a non-metallic fabric with sheen', () => {
+  it('silk is glossy like brushed metal, without sheen or clearcoat', () => {
     const spec = proceduralProfileSpec('silk-fine');
-    expect(spec.metalness).toBeUndefined();
-    expect(spec.sheen?.amount.default).toBe(1);
+    expect(spec.metalness?.default).toBe(1);
+    expect(spec.sheen).toBeUndefined();
+    expect(spec.clearcoat).toBeUndefined();
     expect(spec.physical).toBe(true);
   });
 

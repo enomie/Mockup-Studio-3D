@@ -1692,3 +1692,10 @@ The first `silk-fine` shader (30 threads x tileScale 20, strict over/under) look
 - **Entscheidung:** Ecke 1–4 = hinten rechts, hinten links, vorne links, vorne rechts, gleich in `pinCorners` und `cornerIndexMap`. Damit hält „1 corner“ die rechte hintere Ecke und „2 corners“ die Hinterkante. Vorher passten Anker und Gitterecken nicht zusammen (vorne/hinten vertauscht).
 - **Default-Szene:** Kugel statt Würfel, eine Ecke an der Startposition gepinnt. Arrangements berechnen die Pin-Anker aus der endgültigen Tuchgröße.
 - **Offen:** Beim nachträglichen Ändern der Tuchgröße im Panel wandern die Anker nicht mit.
+
+## Fabric silk renders like brushed aluminum (2026-12-10)
+
+- `material-silk` uses the gloss values of Brushed Aluminum (metalness 1, roughness 0.28, anisotropy 0.25),
+  with brush streaks crossed at 90° and tiny flecks. No sheen, no clearcoat.
+- Rejected: sheen + clearcoat and partial metalness; their white highlights washed out the print.
+- Note: saved projects keep a copy of every built-in material, so changed code defaults do not reach them.

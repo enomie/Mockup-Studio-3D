@@ -157,16 +157,15 @@ describe('createMaterialFromPreset — textured built-ins', () => {
     expect(material.normalNode).not.toBeNull();
   });
 
-  it('material-silk is a non-metallic fabric with sheen', () => {
+  it('material-silk is as glossy as brushed aluminum, without sheen or clearcoat', () => {
     const silk = presetById('material-silk');
+    const aluminum = presetById(MATERIAL_ALUMINUM_BRUSHED_ID);
     expect(silk.proceduralProfile).toBe('silk-fine');
-    expect(silk.metalness).toBe(0);
-    const material = createMaterialFromPreset(silk) as MeshPhysicalNodeMaterial;
-    expect(material).toBeInstanceOf(MeshPhysicalNodeMaterial);
-    expect(material.sheen).toBeCloseTo(1, 5);
-    expect(material.sheenRoughness).toBeCloseTo(0.35, 5);
-    expect(material.anisotropy).toBeCloseTo(0.85, 5);
-    expect(material.clearcoat).toBeCloseTo(0.3, 5);
+    expect(silk.metalness).toBe(aluminum.metalness);
+    expect(silk.roughness).toBe(aluminum.roughness);
+    expect(silk.anisotropy).toBe(aluminum.anisotropy);
+    expect(silk.sheen).toBeUndefined();
+    expect(silk.clearcoat).toBeUndefined();
   });
 
   it('applies glossy clearcoat on Paper at gloss 1', () => {

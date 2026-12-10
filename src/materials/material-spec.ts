@@ -195,17 +195,14 @@ const PROFILE_SPECS: Record<ProceduralProfileId, ProfileOverrides> = {
   },
   'silk-fine': {
     label: 'Fabric Silk',
-    roughness: normalized(0.18),
+    roughness: normalized(0.28),
     physical: true,
-    // Non-metallic fabric: no metalness control.
-    metalness: undefined,
-    normalScale: NORMAL_SCALE,
+    metalness: normalized(1),
+    normalScale: { ...NORMAL_SCALE, default: 0.6 },
     // Streak density: ~40 × tileScale streaks per meter across the grain (28 ≈ 0.9 mm).
     tileScale: { min: 4, max: 60, step: 1, decimals: 0, default: 28 },
     seed: true,
-    anisotropy: { ...ANISOTROPY, amount: normalized(0.85) },
-    clearcoat: { amount: normalized(0.3), roughness: normalized(0.1) },
-    sheen: { amount: normalized(1), roughness: normalized(0.35) },
+    anisotropy: { ...ANISOTROPY, amount: normalized(0.25) },
   },
   'metal-polished': {
     label: 'Metal polished',
