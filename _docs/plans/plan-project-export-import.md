@@ -66,7 +66,7 @@ Später (Online/DB) ersetzt eine Schnittstelle nur den Transport; Format und Log
 3. **Zusammenführen + Kollisionsdialog** (Merge-Modus, ID-Remap).
 4. **Einzel-Scene-Export mit Abhängigkeits-Hülle**.
 5. **Library-Einträge einzeln** (Materials, Colors, Environments, Light rigs, Arrangements, Profile + SVG, Images, User-Baked-Assets).
-6. **Docs**: Requirements-Datei `requirements-export-import.md` (Abschnitt „Offen“ in `requirements-arrangements-and-persistence.md` aktualisieren), Entscheidung ins Tagebuch (Format, ZIP statt Base64, Transport-Schnittstelle).
+6. **Docs**: Requirements-Datei `requirements-export-import.md` (Abschnitt „Offen“ in `requirements-arrangements-and-persistence.md` aktualisieren), Entscheidung ins Tagebuch (Format: eine JSON-Datei statt ZIP, Transport-Schnittstelle).
 
 ## Offene Fragen an dich
 1. ~~Format~~: entschieden, eine JSON-Datei ohne ZIP.
