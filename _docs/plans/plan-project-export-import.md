@@ -68,9 +68,8 @@ Später (Online/DB) ersetzt eine Schnittstelle nur den Transport; Format und Log
 5. **Library-Einträge einzeln** (Materials, Colors, Environments, Light rigs, Arrangements, Profile + SVG, Images, User-Baked-Assets).
 6. **Docs**: Requirements-Datei `requirements-export-import.md` (Abschnitt „Offen“ in `requirements-arrangements-and-persistence.md` aktualisieren), Entscheidung ins Tagebuch (Format: eine JSON-Datei statt ZIP, Transport-Schnittstelle).
 
-## Offene Fragen an dich
-1. ~~Format~~: entschieden, eine JSON-Datei ohne ZIP.
-2. **Umfang für den Anfang**: nur ganzes Projekt (Schritt 1–2), oder gleich Scenes und Library-Einträge einzeln?
-3. **Import-Standard**: Ersetzen oder Zusammenführen als Vorgabe? (Empfehlung: Ersetzen in Schritt 1, Merge in Schritt 3.)
-4. **Built-in-Edits** an Materials/Colors: beim Import mit übernehmen oder ignorieren?
-5. Passt die Endung `.mockup.json`?
+## Entscheidungen (2026-12-10)
+1. Format: eine JSON-Datei ohne ZIP, Endung `.mockup.json`.
+2. Start: nur ganzes Projekt (Schritt 1–2); Scenes und Library-Einträge einzeln danach.
+3. Import ersetzt den lokalen Stand; Zusammenführen kommt in Schritt 3.
+4. Änderungen an Built-in-Materialien und -Farben werden beim Import übernommen.
