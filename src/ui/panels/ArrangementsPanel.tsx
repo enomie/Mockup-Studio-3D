@@ -3,6 +3,7 @@ import {
   arrangementAssetCount,
   type ArrangementPreset,
 } from '@/scene/arrangement-types';
+import { LibraryExportButton } from '@/ui/components/LibraryExportButton';
 import { Icon } from '@/ui/components/Icon';
 import { PanelTextField } from '@/ui/components/PanelTextField';
 import { SubPanel } from '@/ui/components/SubPanel';
@@ -46,6 +47,7 @@ function ArrangementEditor({ preset }: ArrangementEditorProps) {
           <Icon icon={Copy} size={16} strokeWidth={1.75} />
           Duplicate
         </button>
+        <LibraryExportButton id={preset.id} name={preset.name} />
         <button
           type="button"
           className="btn btn--danger"

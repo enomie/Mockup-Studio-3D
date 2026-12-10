@@ -2,6 +2,7 @@ import { ASSET_CATALOG } from '@/data/asset-catalog';
 import { sortByDisplayName } from '@/ui/utils/library-list-order';
 
 const SORTED_ASSET_CATALOG = sortByDisplayName(ASSET_CATALOG, (entry) => entry.label);
+import { LibraryExportButton } from '@/ui/components/LibraryExportButton';
 import { Icon } from '@/ui/components/Icon';
 import { SubPanel } from '@/ui/components/SubPanel';
 import { addAssetFromCatalog } from '@/ui/store/app-store-scene-entities';
@@ -55,6 +56,7 @@ export function AssetsPanel() {
                 </span>
               </span>
             </button>
+            <LibraryExportButton id={entry.id} name={entry.name} />
             <button
               type="button"
               className="btn"

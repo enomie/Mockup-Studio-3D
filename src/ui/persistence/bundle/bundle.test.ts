@@ -51,6 +51,17 @@ describe('project bundle', () => {
     expect(parseProjectBundle(serializeBundle(bundle)).scope).toBe('scene');
   });
 
+  it('reads library entries without scenes', async () => {
+    const snapshot = { ...snapshotWithImage(), scenes: [], activeSceneId: '' };
+    const bundle = await buildProjectBundle(snapshot, () => new Blob(['x'], { type: 'image/png' }), 'items');
+    const parsed = parseProjectBundle(serializeBundle(bundle));
+    expect(parsed.scope).toBe('items');
+    expect(parsed.snapshot.scenes).toEqual([]);
+    expect(parsed.images.size).toBe(1);
+    const withScene = { ...bundle, data: snapshotWithImage() };
+    expect(() => parseProjectBundle(JSON.stringify(withScene))).toThrow('damaged');
+  });
+
   it('fails to build when an image file is missing', async () => {
     await expect(buildProjectBundle(snapshotWithImage(), () => undefined)).rejects.toThrow(BundleError);
   });
@@ -63,7 +74,7 @@ describe('project bundle', () => {
     expect(() => parseProjectBundle('not json')).toThrow('not valid JSON');
     expect(parse({ hello: 1 })).toThrow('not a Mockup Studio project file');
     expect(parse({ ...bundle, bundleVersion: 99 })).toThrow('incompatible version');
-    expect(parse({ ...bundle, scope: 'everything' })).toThrow('project or a scene');
+    expect(parse({ ...bundle, scope: 'everything' })).toThrow('library entries');
     expect(parse({ ...bundle, data: { ...bundle.data, schemaVersion: 99 } })).toThrow('incompatible version');
     expect(parse({ ...bundle, data: { ...bundle.data, scenes: [] } })).toThrow('damaged');
     expect(parse({ ...bundle, images: {} })).toThrow('is missing');

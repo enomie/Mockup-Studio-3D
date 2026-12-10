@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { SceneSessionState } from '@/scene/scene-api';
 import { getAppState } from '@/ui/store/app-store-internals';
 import { captureProjectSnapshot, parseProjectSnapshot, type ProjectSnapshot } from '../project-snapshot';
-import { extractSceneSnapshot } from './bundle-closure';
+import { extractLibraryItems, extractSceneSnapshot } from './bundle-closure';
 
 const session: SceneSessionState = {
   entities: [],
@@ -67,5 +67,18 @@ describe('extractSceneSnapshot', () => {
 
   it('fails for an unknown scene', () => {
     expect(() => extractSceneSnapshot(project(), 'nope')).toThrow('does not exist');
+  });
+});
+
+describe('extractLibraryItems', () => {
+  it('takes an entry with the entries it needs and no scenes', () => {
+    const extracted = extractLibraryItems(project(), ['user-arr-1']);
+    expect(extracted.scenes).toEqual([]);
+    expect(extracted.libraries.arrangements.map((entry) => entry.id)).toEqual(['user-arr-1']);
+    expect(extracted.libraries.images.map((entry) => entry.id)).toEqual(['user-b']);
+  });
+
+  it('fails for an unknown entry', () => {
+    expect(() => extractLibraryItems(project(), ['nope'])).toThrow('does not exist');
   });
 });

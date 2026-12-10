@@ -25,6 +25,20 @@ function decodeBase64(base64: string, imageName: string): Uint8Array<ArrayBuffer
   }
 }
 
+const ITEM_LIBRARY_KEYS = [
+  'images', 'materials', 'colors', 'environments', 'lightingPresets', 'arrangements', 'userBakedAssets',
+] as const;
+
+/** Library entries without scenes: wrapped as a snapshot that only the merge reads. */
+function parseLibraryItems(data: unknown): ProjectSnapshot | null {
+  if (!isRecord(data) || !isRecord(data.libraries)) {return null;}
+  const { libraries } = data;
+  if (!ITEM_LIBRARY_KEYS.every((key) => Array.isArray(libraries[key]))) {return null;}
+  if (libraries.profiles !== undefined && !Array.isArray(libraries.profiles)) {return null;}
+  if (!Array.isArray(data.scenes) || data.scenes.length > 0) {return null;}
+  return data as unknown as ProjectSnapshot;
+}
+
 /**
  * Reads and fully validates a project bundle. Throws a `BundleError` with a readable message;
  * nothing is applied by this function, so a failure never changes the current project.
@@ -43,13 +57,13 @@ export function parseProjectBundle(text: string): ParsedProjectBundle {
     throw new BundleError('This file was made by an incompatible version of Mockup Studio.');
   }
   const { scope } = raw;
-  if (scope !== 'project' && scope !== 'scene') {
-    throw new BundleError('This file does not contain a project or a scene.');
+  if (scope !== 'project' && scope !== 'scene' && scope !== 'items') {
+    throw new BundleError('This file does not contain a project, a scene or library entries.');
   }
   if (isRecord(raw.data) && raw.data.schemaVersion !== PROJECT_SCHEMA_VERSION) {
     throw new BundleError('This project was saved by an incompatible version of Mockup Studio.');
   }
-  const snapshot = parseProjectSnapshot(raw.data);
+  const snapshot = scope === 'items' ? parseLibraryItems(raw.data) : parseProjectSnapshot(raw.data);
   if (!snapshot) {throw new BundleError('The project data in this file is damaged.');}
 
   const files = isRecord(raw.images) ? raw.images : {};

@@ -1,4 +1,4 @@
-import { Copy, PenLine, Plus, Trash2 } from 'lucide-react';
+import { Copy, Download, PenLine, Plus, Trash2 } from 'lucide-react';
 import { LATHE_PATH_SLOT_STROKES } from '@/engine/lathe-svg-path-slots';
 import {
   allProfiles,
@@ -9,6 +9,8 @@ import {
 } from '@/scene/profile-library';
 import type { ProfilePath } from '@/scene/profile-model';
 import { countProfileUsage } from '@/scene/profile-usage';
+import { downloadProfileSvg } from '@/ui/persistence/project-persistence';
+import { LibraryExportButton } from '@/ui/components/LibraryExportButton';
 import { Icon } from '@/ui/components/Icon';
 import { PanelTextField } from '@/ui/components/PanelTextField';
 import { SubPanel } from '@/ui/components/SubPanel';
@@ -125,6 +127,11 @@ function ProfileActions({ entry, editing }: { entry: ProfileEntry; editing: bool
         <Icon icon={Copy} size={16} strokeWidth={1.75} />
         Duplicate
       </button>
+      <button type="button" className="btn" title="Download as SVG" onClick={() => { downloadProfileSvg(entry); }}>
+        <Icon icon={Download} size={16} strokeWidth={1.75} />
+        SVG
+      </button>
+      {entry.source === 'user' ? <LibraryExportButton id={entry.id} name={entry.name} /> : null}
       {entry.source === 'user' ? (
         <button
           type="button"

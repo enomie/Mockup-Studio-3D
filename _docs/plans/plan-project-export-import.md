@@ -65,7 +65,7 @@ Später (Online/DB) ersetzt eine Schnittstelle nur den Transport; Format und Log
 2. ✅ **Fehlersichtbarkeit**: Quota- und Autosave-Fehler als UI-Hinweis (offener Punkt aus den Requirements), Import-Fehlerdialog.
 3. ✅ **Zusammenführen + Kollisionsauswahl** (Merge-Modus, ID-Remap).
 4. ✅ **Einzel-Scene-Export mit Abhängigkeits-Hülle**.
-5. **Library-Einträge einzeln** (Materials, Colors, Environments, Light rigs, Arrangements, Profile + SVG, Images, User-Baked-Assets).
+5. ✅ **Library-Einträge einzeln** (Materials, Colors, Environments, Light rigs, Arrangements, Profile + SVG, Images, User-Baked-Assets).
 6. **Docs**: Requirements-Datei `requirements-export-import.md` (Abschnitt „Offen“ in `requirements-arrangements-and-persistence.md` aktualisieren), Entscheidung ins Tagebuch (Format: eine JSON-Datei statt ZIP, Transport-Schnittstelle).
 
 ## Entscheidungen (2026-12-10)

@@ -1,7 +1,9 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { Download, Plus, Trash2 } from 'lucide-react';
 import { noop } from '@/utils/noop';
 import { useRef, type ChangeEvent } from 'react';
 import { orientationLabel, type ImageAsset } from '@/data/image-assets';
+import { downloadImageFile } from '@/ui/persistence/project-persistence';
+import { LibraryExportButton } from '@/ui/components/LibraryExportButton';
 import { Icon } from '@/ui/components/Icon';
 import { PanelTextField } from '@/ui/components/PanelTextField';
 import { SubPanel } from '@/ui/components/SubPanel';
@@ -33,6 +35,16 @@ function ImageEditor({ image }: ImageEditorProps) {
 
       {isUser ? (
         <div className="material-editor-actions">
+          <button
+            type="button"
+            className="btn"
+            title="Download the original image file"
+            onClick={() => { downloadImageFile(image.id, image.name); }}
+          >
+            <Icon icon={Download} size={16} strokeWidth={1.75} />
+            File
+          </button>
+          <LibraryExportButton id={image.id} name={image.name} />
           <button
             type="button"
             className="btn btn--danger"

@@ -14,8 +14,9 @@ export interface BundleImage {
   base64: string;
 }
 
-/** `project`: everything; `scene`: one scene with the library entries it needs. */
-export type BundleScope = 'project' | 'scene';
+/** `project`: everything; `scene`: one scene with the library entries it needs;
+ * `items`: single library entries with the entries they need. */
+export type BundleScope = 'project' | 'scene' | 'items';
 
 /** A project (or one scene of it) in one JSON file: the project snapshot plus the image files it uses. */
 export interface ProjectBundle {

@@ -33,19 +33,7 @@ Code: `src/ui/persistence/*`.
 
 ## Projektdatei (Export / Import)
 
-- Settings → Project: **Export project…** lädt das ganze Projekt als **eine** Datei `mockup-project-<Zeitstempel>.mockup.json` herunter. **Import project…** ersetzt den kompletten lokalen Stand (nach Bestätigung) und lädt die App neu.
-- Inhalt: `format: 'mockup-studio-bundle'`, `bundleVersion`, `scope: 'project'`, `data` (= `ProjectSnapshot`, inkl. Built-in-Edits an Materials/Colors) und `images` (User-Bilder als Original-Bytes in Base64).
-- Import validiert **vollständig vor** dem Anwenden (JSON, Format, Versionen, Snapshot-Form, Bild-Dateien). Bei jedem Fehler bleibt das aktuelle Projekt unberührt und das Panel zeigt die Meldung.
-- Andere `bundleVersion` oder `schemaVersion` → Fehlermeldung, keine Migration.
-- Nach dem Wählen der Datei erscheint im Panel der **Import-Modus**:
-  - **Replace**: wie oben, nach Bestätigung.
-  - **Merge**: Der Import wird zum aktuellen Projekt hinzugefügt. Lokale Settings und die aktive Scene bleiben. Neue Einträge (andere ID) werden angehängt, identische ignoriert. „Gleiche ID, anderer Inhalt“ ist eine **Kollision** (Zählung pro Bereich im Panel). Eine Regel gilt für alle Kollisionen: **Keep both** (Import bekommt neue IDs, alle Verweise darauf werden umgeschrieben), **Overwrite** (Import ersetzt den lokalen Eintrag) oder **Skip** (lokal bleibt).
-  - Built-in-Materials/-Colors (`source: 'builtin'`) können nicht kopiert werden: bei Keep both bleibt der lokale Eintrag, bei Overwrite gewinnt der Import.
-  - Das Ergebnis wird erst vollständig berechnet, dann geschrieben; die App lädt neu.
-
-- **Einzelne Scene** (Left Main Panel → Scenes → Editor → **Export**): lädt die aktive Scene mit `scope: 'scene'` herunter. Enthalten sind nur die User-Einträge, die sie braucht (Bilder, Materials, Colors, Environment, Light rig, Arrangement, Profile, Baked Assets), auch über andere Einträge hinweg (`bundle-closure.ts`: alle ID-Verweise werden bis zum Fixpunkt verfolgt). **Built-in-Einträge und deren Edits** reisen nicht mit, das Ziel hat die Built-ins. Der Import einer Scene-Datei ist immer **Merge**.
-
-Code: `src/ui/persistence/bundle/*` (inkl. `bundle-merge.ts`), `exportProjectFile` / `readProjectFile` / `previewImportCollisions` / `applyProjectImport` in `project-persistence.ts`, UI in `SettingsSubPanel.tsx`.
+Ganzes Projekt, einzelne Scenes und einzelne Library-Einträge lassen sich als `.mockup.json` herunter- und hochladen → [`requirements-export-import.md`](./requirements-export-import.md).
 
 ## Settings (Right Main Panel → „Settings“)
 
@@ -56,4 +44,4 @@ Code: `src/ui/persistence/bundle/*` (inkl. `bundle-merge.ts`), `exportProjectFil
 - **Schema-Wechsel:** Bei neuer `schemaVersion` wird der Speicherstand verworfen. Sobald echte Nutzerdaten existieren → Migration (`migrateProjectV1toV2`).
 - **Kamera nur gedreht:** Orbit erreicht den Store nicht immer und wird dann erst bei `pagehide` gespeichert.
 - **Scenes** (Arrangement + Environment + Light rig + Kamera) bauen auf diesen Typen auf → [`requirements-scenes.md`](./requirements-scenes.md).
-- **Export/Import einzelner Scenes und Library-Einträge** → [`plan-project-export-import.md`](../plans/plan-project-export-import.md).
+- **Online/DB-Transport** der Projektdatei → [`requirements-export-import.md`](./requirements-export-import.md) (Abschnitt „Später“).

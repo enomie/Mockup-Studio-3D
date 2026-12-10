@@ -28,26 +28,18 @@ function libraryEntries(snapshot: ProjectSnapshot, group: LibraryGroup): Entry[]
   return (group === 'profiles' ? snapshot.libraries.profiles ?? [] : snapshot.libraries[group]);
 }
 
-/**
- * Cuts one scene out of a project together with everything it needs: the user library
- * entries it refers to, directly or through other entries (an arrangement uses images and
- * materials, a baked asset a material, …). Built-in entries are left out, the target
- * has them; so edits to built-in materials and colors do not travel with a scene.
- */
-export function extractSceneSnapshot(snapshot: ProjectSnapshot, sceneId: string): ProjectSnapshot {
-  const scene = snapshot.scenes.find((entry) => entry.id === sceneId);
-  if (!scene) {throw new BundleError('The scene does not exist.');}
-
-  const candidates = new Map<string, { group: LibraryGroup; entry: Entry }>();
+/** The libraries reduced to the user entries reachable from `seed` (also through other entries). */
+function closeLibraries(snapshot: ProjectSnapshot, seed: unknown): ProjectSnapshot['libraries'] {
+  const candidates = new Map<string, { entry: Entry }>();
   for (const group of LIBRARY_GROUPS) {
     for (const entry of libraryEntries(snapshot, group)) {
-      if (entry.source !== 'builtin') {candidates.set(entry.id, { group, entry });}
+      if (entry.source !== 'builtin') {candidates.set(entry.id, { entry });}
     }
   }
 
   const included = new Set<string>();
   const queue = new Set<string>();
-  collectStrings(scene.data, queue);
+  collectStrings(seed, queue);
   for (const id of queue) {
     const found = candidates.get(id);
     if (!found || included.has(id)) {continue;}
@@ -60,5 +52,28 @@ export function extractSceneSnapshot(snapshot: ProjectSnapshot, sceneId: string)
     (libraries as Record<string, unknown>)[group] = libraryEntries(snapshot, group)
       .filter((entry) => included.has(entry.id));
   }
-  return { ...snapshot, libraries, scenes: [scene], activeSceneId: scene.id };
+  return libraries;
+}
+
+/**
+ * Cuts one scene out of a project together with everything it needs: the user library
+ * entries it refers to, directly or through other entries (an arrangement uses images and
+ * materials, a baked asset a material, …). Built-in entries are left out, the target
+ * has them; so edits to built-in materials and colors do not travel with a scene.
+ */
+export function extractSceneSnapshot(snapshot: ProjectSnapshot, sceneId: string): ProjectSnapshot {
+  const scene = snapshot.scenes.find((entry) => entry.id === sceneId);
+  if (!scene) {throw new BundleError('The scene does not exist.');}
+  return { ...snapshot, libraries: closeLibraries(snapshot, scene.data), scenes: [scene], activeSceneId: scene.id };
+}
+
+/**
+ * Cuts the given user library entries out of a project together with the entries they need.
+ * The result has no scenes, so it only becomes a valid project snapshot once merged into one.
+ */
+export function extractLibraryItems(snapshot: ProjectSnapshot, ids: readonly string[]): ProjectSnapshot {
+  const libraries = closeLibraries(snapshot, ids);
+  const groupsWithEntries = LIBRARY_GROUPS.some((group) => libraryEntries({ ...snapshot, libraries }, group).length > 0);
+  if (!groupsWithEntries) {throw new BundleError('The entry does not exist.');}
+  return { ...snapshot, libraries, scenes: [], activeSceneId: '' };
 }

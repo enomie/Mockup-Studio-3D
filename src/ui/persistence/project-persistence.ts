@@ -8,9 +8,10 @@ import { cloneArrangementPreset } from '@/scene/arrangement-types';
 import type { SceneApi, SceneSessionState } from '@/scene/scene-api';
 import * as store from '@/ui/store/app-store-internals';
 import { captureSceneSession } from '@/ui/store/app-store-scenes';
+import { profileToSvg, type Profile } from '@/scene/profile-model';
 import { buildExportDownloadFilename } from '@/scene/export-image';
 import { triggerBlobDownload } from '@/ui/store/app-store-export';
-import { extractSceneSnapshot } from './bundle/bundle-closure';
+import { extractLibraryItems, extractSceneSnapshot } from './bundle/bundle-closure';
 import { BUNDLE_FILE_EXTENSION, BundleError } from './bundle/bundle-format';
 import { findCollisions, mergeProjectSnapshots, type CollisionPolicy, type MergeCollisions } from './bundle/bundle-merge';
 import { parseProjectBundle, type ParsedProjectBundle } from './bundle/bundle-read';
@@ -226,8 +227,33 @@ export async function exportSceneFile(sceneId: string): Promise<void> {
   const snapshot = extractSceneSnapshot(captureLiveSnapshot(), sceneId);
   const bundle = await buildProjectBundle(snapshot, getImageBlob, 'scene');
   const blob = new Blob([serializeBundle(bundle)], { type: 'application/json' });
-  const name = snapshot.scenes[0].name.replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase();
-  triggerBlobDownload(blob, buildExportDownloadFilename(`mockup-scene-${name || 'scene'}`, BUNDLE_FILE_EXTENSION));
+  const name = fileSlug(snapshot.scenes[0].name, 'scene');
+  triggerBlobDownload(blob, buildExportDownloadFilename(`mockup-scene-${name}`, BUNDLE_FILE_EXTENSION));
+}
+
+function fileSlug(name: string, fallback: string): string {
+  return name.replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase() || fallback;
+}
+
+/** Downloads one user library entry (material, color, preset, image, profile, …) with what it needs. */
+export async function exportLibraryItemFile(id: string, name: string): Promise<void> {
+  const snapshot = extractLibraryItems(captureLiveSnapshot(), [id]);
+  const bundle = await buildProjectBundle(snapshot, getImageBlob, 'items');
+  const blob = new Blob([serializeBundle(bundle)], { type: 'application/json' });
+  triggerBlobDownload(blob, buildExportDownloadFilename(`mockup-${fileSlug(name, 'item')}`, BUNDLE_FILE_EXTENSION));
+}
+
+/** Downloads a user image as its original file. */
+export function downloadImageFile(imageId: string, fileName: string): void {
+  const blob = getImageBlob(imageId);
+  if (!blob) {throw new BundleError('The image file is missing.');}
+  triggerBlobDownload(blob, fileName);
+}
+
+/** Downloads a profile as a plain SVG file. */
+export function downloadProfileSvg(profile: Profile): void {
+  const blob = new Blob([profileToSvg(profile)], { type: 'image/svg+xml' });
+  triggerBlobDownload(blob, `${fileSlug(profile.name, 'profile')}.svg`);
 }
 
 export type ImportMode = { kind: 'replace' } | { kind: 'merge'; policy: CollisionPolicy };

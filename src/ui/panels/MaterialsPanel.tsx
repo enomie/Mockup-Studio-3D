@@ -8,6 +8,7 @@ import {
 import type { MaterialPreset } from '@/scene/entity-types';
 import type { GridPaperUnit } from '@/scene/material-types';
 import { ColorPicker } from '@/ui/components/ColorPicker';
+import { LibraryExportButton } from '@/ui/components/LibraryExportButton';
 import { Icon } from '@/ui/components/Icon';
 import { PanelSelect } from '@/ui/components/PanelSelect';
 import { PanelTextField } from '@/ui/components/PanelTextField';
@@ -366,6 +367,7 @@ function MaterialEditor({ preset }: MaterialEditorProps) {
           <Icon icon={Copy} size={16} strokeWidth={1.75} />
           Duplicate
         </button>
+        {preset.source === 'user' ? <LibraryExportButton id={preset.id} name={preset.name} /> : null}
         {preset.source === 'user' ? (
           <button
             type="button"

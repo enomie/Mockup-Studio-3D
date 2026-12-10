@@ -120,7 +120,7 @@ export function SettingsSubPanel() {
       });
   };
 
-  const sceneOnly = pending?.parsed.scope === 'scene';
+  const sceneOnly = pending !== null && pending.parsed.scope !== 'project';
   const effectiveKind: ImportKind = sceneOnly ? 'merge' : importKind;
   const collisionText = pending ? describeCollisions(pending.collisions) : '';
   const disabled = busy || resetting;
@@ -161,7 +161,7 @@ export function SettingsSubPanel() {
           <div className="panel-stack">
             <p className="panel-hint">Import “{pending.fileName}”</p>
             {sceneOnly ? (
-              <p className="panel-hint">This file holds one scene. It is added to your project.</p>
+              <p className="panel-hint">{pending.parsed.scope === 'scene' ? 'This file holds one scene.' : 'This file holds library entries.'} It is added to your project.</p>
             ) : (
             <PanelSelect
               label="Import mode"

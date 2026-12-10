@@ -1668,3 +1668,11 @@ The first `silk-fine` shader (30 threads x tileScale 20, strict over/under) look
 - `TransformControls` captures the drag start before it fires `dragging-changed`, so the gizmo can be re-attached to the copy inside that callback. The copy sits at the same pose, so the drag continues seamlessly.
 - Rejected: leaving the copy behind and swapping names. The welded original then moved and tore the seam to its neighbors.
 - Copies carry no patch welds and are never auto-welded; welding stays a manual step.
+
+## 2026-12 – Export/Import als eine JSON-Datei
+
+- **Entscheidung:** Projekt, Scene und Library-Einträge werden als **eine** `.mockup.json` exportiert, Bilder als Base64 darin. Der Import validiert alles vor dem ersten Schreiben und schreibt dann über denselben IndexedDB-Weg wie der Autosave (danach Reload).
+- **Verworfen:** ZIP mit `fflate` (kleinere Dateien, aber neue Dependency und zwei Teile pro Datei; Wunsch war eine einzelne Datei). Kann später ohne Änderung von `data` nachgerüstet werden.
+- **Kollisionen:** Eine globale Regel (Keep both / Overwrite / Skip) statt Dialog pro Eintrag. Keep both schreibt IDs per Wert-Ersetzung im ganzen Import um; das ist sicher, weil User-IDs `<prefix>-<uuid>` global eindeutig sind. Built-in-Materials/-Colors können nicht kopiert werden.
+- **Einzel-Exporte** nehmen nur User-Einträge mit (Abhängigkeits-Hülle über alle ID-Verweise bis zum Fixpunkt); Built-in-Edits reisen nur im Projekt-Export mit.
+- **Speicherfehler** (`saveError`) werden nur bei Änderung gesetzt, sonst würde ein fehlschlagender Autosave sich selbst über den Store neu auslösen.

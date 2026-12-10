@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { rgbToCss } from '@/colors/color-format';
 import type { EnvironmentPreset } from '@/scene/environment-preset-types';
 import { Copy, Plus, Trash2 } from 'lucide-react';
+import { LibraryExportButton } from '@/ui/components/LibraryExportButton';
 import { Icon } from '@/ui/components/Icon';
 import { PanelTextField } from '@/ui/components/PanelTextField';
 import { SubPanel } from '@/ui/components/SubPanel';
@@ -52,6 +53,7 @@ function EnvironmentEditor({ preset }: EnvironmentEditorProps) {
           <Icon icon={Copy} size={16} strokeWidth={1.75} />
           Duplicate
         </button>
+        <LibraryExportButton id={preset.id} name={preset.name} />
         <button
           type="button"
           className="btn btn--danger"
