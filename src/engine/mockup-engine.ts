@@ -151,6 +151,7 @@ export class MockupEngine implements SceneApi {
   private readonly listeners = new Set<SceneApiListener>();
 
   private appMode: AppMode = 'select';
+  private bakeSwaps: { sourceId: string; bakedId: string }[] = [];
   private readonly clothGrab: ClothGrabController;
   private cameraSlots: [CameraSlot, CameraSlot, CameraSlot] = [null, null, null];
   private disposed = false;
@@ -274,6 +275,7 @@ export class MockupEngine implements SceneApi {
       getCamera: () => cameras.camera,
       participant: fabricClothSimulation,
       isActive: () => this.appMode === 'grab' && worldPhysics.getPhase() === 'paused',
+      isFrozen: () => worldPhysics.getPhase() === 'paused',
       invalidate: () => { this.invalidateViewport(); },
       onStrokeEnd: () => { this.emit(); },
     });
@@ -487,8 +489,37 @@ export class MockupEngine implements SceneApi {
     this.assets.setUserBakedAssetResolver(resolver);
   }
 
+  getBakeTargetId(): string | null {
+    return this.fabricClothSimulation.getBakeTargetId(this.registry.getSelectedEntityId());
+  }
+
+  getClothGrabRevision(): number {
+    return this.fabricClothSimulation.getGrabRevision();
+  }
+
+  /**
+   * Puts a freshly baked cloth exactly where its source hangs and hides the source,
+   * so the picture stays as it was. Reset swaps the two back.
+   */
+  placeBakedCloth(userAsset: UserBakedAsset, sourceId: string): void {
+    const source = this.registry.getRuntime(sourceId);
+    const position = this.fabricClothSimulation.getClothBasePosition(sourceId);
+    if (!source || !position) {return;}
+    const { rotation } = source.entity.transform;
+    const bakedId = this.assets.addAssetFromUserBaked(userAsset);
+    this.setEntityTransform(bakedId, {
+      position: { x: position.x, y: position.y, z: position.z },
+      rotation: { ...rotation },
+    });
+    this.fabricClothSimulation.markBaked(sourceId);
+    this.bakeSwaps.push({ sourceId, bakedId });
+    this.setEntityVisible(sourceId, false);
+    this.handleSelect(null);
+    this.invalidateViewport();
+  }
+
   canBakeSelectedEntity(): boolean {
-    const entityId = this.registry.getSelectedEntityId();
+    const entityId = this.getBakeTargetId();
     if (!entityId) {return false;}
     const runtime = this.registry.getRuntime(entityId);
     if (!runtime) {return false;}
@@ -1184,6 +1215,11 @@ export class MockupEngine implements SceneApi {
   }
 
   resetWorldPhysics(): void {
+    for (const { sourceId, bakedId } of this.bakeSwaps) {
+      this.setEntityVisible(sourceId, true);
+      this.setEntityVisible(bakedId, false);
+    }
+    this.bakeSwaps = [];
     this.worldPhysics.reset();
     this.invalidateViewport();
     this.emit();

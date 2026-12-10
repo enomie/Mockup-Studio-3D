@@ -13,6 +13,8 @@ import {
   startWorldPhysics,
   stopPhysicsRigidTest,
   toggleWorldPhysicsPause,
+  canGrabCloth,
+  setMode,
 } from '@/ui/store/app-store';
 import { useAppStore } from '@/ui/store/use-app-store';
 
@@ -22,7 +24,9 @@ export function PhysicsSubPanel() {
   const worldPhysicsPhase = useAppStore((s) => s.physics.worldPhysicsPhase);
   const worldPhysicsHasSnapshot = useAppStore((s) => s.physics.worldPhysicsHasSnapshot);
   useAppStore((s) => s.selectedEntityId);
-  const discardFoldsArmed = useAppStore((s) => s.discardFoldsArmed);
+  const discardFoldsArmed = useAppStore((s) => s.discardFoldsArmedAt !== null);
+  const grabActive = useAppStore((s) => s.mode === 'grab');
+  useAppStore((s) => s.entities);
   const canStopRigidTest = rigidTestPhase === 'running';
   const canTogglePause =
     worldPhysicsPhase === 'simulating' || worldPhysicsPhase === 'paused';
@@ -67,11 +71,21 @@ export function PhysicsSubPanel() {
             <button
               type="button"
               className="btn btn--outline side-toggle__btn"
+              disabled={worldPhysicsPhase !== 'paused' || !canGrabCloth()}
+              aria-pressed={grabActive}
+              title="Shape the frozen cloth with the mouse (G)"
+              onClick={() => { setMode(grabActive ? 'select' : 'grab'); }}
+            >
+              Grab
+            </button>
+            <button
+              type="button"
+              className="btn btn--outline side-toggle__btn"
               disabled={!canBake}
               title={
                 canBake
-                  ? 'Save selected fabric cloth as user asset'
-                  : 'Freeze and select a fabric cloth to bake'
+                  ? 'Keep the cloth as it is: save it and put it in the scene'
+                  : 'Freeze a fabric cloth to bake (with several, select one)'
               }
               onClick={() => { bakeSelectedToUserAsset(); }}
             >

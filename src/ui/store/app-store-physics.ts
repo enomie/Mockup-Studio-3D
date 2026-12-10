@@ -26,8 +26,10 @@ export function undoClothGrab(): boolean {
  */
 function releaseClothGrab(): boolean {
   const unsaved = Boolean(store.sceneApi?.hasFrozenCloth() && store.sceneApi.hasClothGrabEdits());
-  const confirmed = store.state.discardFoldsArmed;
-  store.setAppState({ ...store.state, discardFoldsArmed: unsaved && !confirmed });
+  const revision = store.sceneApi?.getClothGrabRevision() ?? 0;
+  // Further shaping after the first press asks again.
+  const confirmed = store.state.discardFoldsArmedAt === revision;
+  store.setAppState({ ...store.state, discardFoldsArmedAt: unsaved && !confirmed ? revision : null });
   if (unsaved && !confirmed) {
     store.emit();
     return false;

@@ -26,6 +26,8 @@ export interface ClothGrabControllerDeps {
   participant: FabricClothSimulationParticipant;
   /** True while the grab tool is selected and the simulation is frozen. */
   isActive: () => boolean;
+  /** True while the simulation is frozen; a released cloth settles even after tool changes. */
+  isFrozen: () => boolean;
   invalidate: () => void;
   onStrokeEnd: () => void;
 }
@@ -153,7 +155,7 @@ export class ClothGrabController {
   private run(): void {
     if (this.frame !== null) {return;}
     const tick = (): void => {
-      const busy = this.deps.isActive() && this.deps.participant.stepGrab();
+      const busy = this.deps.isFrozen() && this.deps.participant.stepGrab();
       this.deps.invalidate();
       this.frame = busy ? requestAnimationFrame(tick) : null;
     };

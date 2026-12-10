@@ -1,7 +1,6 @@
 import { Icon } from '@/ui/components/Icon';
 import { ClipboardPaste, Copy, CopyPlus, Redo2, Scissors, Undo2 } from 'lucide-react';
 import {
-  canGrabCloth,
   redoSceneChange,
   setClothGrabSettings,
   setMode,
@@ -27,7 +26,6 @@ import { VIEWPORT_TOOLS, viewportToolLabel } from './viewport-tools';
 export function TopSubBar() {
   const mode = useAppStore((s) => s.mode);
   const clothGrab = useAppStore((s) => s.clothGrab);
-  const grabAvailable = useAppStore((s) => s.physics.worldPhysicsPhase === 'paused') && canGrabCloth();
   const activeSceneName = useAppStore(
     (s) => s.scenes.find((entry) => entry.id === s.activeSceneId)?.name ?? '',
   );
@@ -66,10 +64,7 @@ export function TopSubBar() {
       <div className="viewport-tools" role="toolbar" aria-label="Viewport tools">
         {VIEWPORT_TOOLS.map((tool) => {
           const active = mode === tool.id;
-          const disabled = tool.id === 'grab' && !grabAvailable;
-          const label = disabled
-            ? `${viewportToolLabel(tool)}: freeze a cloth first (Physics)`
-            : viewportToolLabel(tool);
+          const label = viewportToolLabel(tool);
           return (
             <button
               key={tool.id}
@@ -78,7 +73,6 @@ export function TopSubBar() {
               aria-label={label}
               aria-pressed={active}
               title={label}
-              disabled={disabled}
               onClick={() => { setMode(tool.id); }}
             >
               <Icon icon={tool.icon} />

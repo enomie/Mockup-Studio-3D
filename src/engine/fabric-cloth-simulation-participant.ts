@@ -28,7 +28,7 @@ import {
   wakeFabricClothVerletBinding,
   type FabricClothVerletBinding,
 } from './fabric-cloth-verlet-session';
-import { Mesh, type Object3D, type Scene } from 'three/webgpu';
+import { Box3, Mesh, Vector3, type Object3D, type Scene } from 'three/webgpu';
 
 const GRAB_UNDO_LIMIT = 40;
 /** Frames the released cloth keeps falling before it is frozen again. */
@@ -64,9 +64,15 @@ export class FabricClothSimulationParticipant {
 
   /** Positions before each hand-shaping stroke, newest last. */
   private grabUndo: { entityId: string; pos: Float32Array }[] = [];
+  /** Cloths shaped by hand since their last bake. */
+  private readonly unbaked = new Set<string>();
+  private grabRevision = 0;
+  private lastGrabbedId: string | null = null;
 
   getGrabbableCloths(): { entityId: string; mesh: Mesh }[] {
-    return [...this.entries].map(([entityId, entry]) => ({ entityId, mesh: entry.binding.clothMesh }));
+    return [...this.entries]
+      .filter(([entityId]) => this.registry.getRuntime(entityId)?.entity.visible)
+      .map(([entityId, entry]) => ({ entityId, mesh: entry.binding.clothMesh }));
   }
 
   nearestVertex(entityId: string, candidates: readonly number[], point: readonly number[]): number | null {
@@ -135,7 +141,46 @@ export class FabricClothSimulationParticipant {
     flushBindingPlane(entry.binding);
   }
 
+  /** The cloth a bake applies to: the selected one, else the last grabbed, else the only one. */
+  getBakeTargetId(selectedId: string | null): string | null {
+    const ids = this.getGrabbableCloths().map((cloth) => cloth.entityId);
+    const preferred = [selectedId, this.lastGrabbedId].find((id) => id !== null && ids.includes(id));
+    return preferred ?? (ids.length === 1 ? ids[0] : null);
+  }
+
+  /** Box center (X/Z) and lowest point of a cloth in its entity space, as a world position. */
+  getClothBasePosition(entityId: string): Vector3 | null {
+    const binding = this.entries.get(entityId)?.binding;
+    const root = this.registry.getRuntime(entityId)?.object;
+    if (!binding || !root) {return null;}
+    root.updateWorldMatrix(true, false);
+    const box = new Box3();
+    const point = new Vector3();
+    for (let i = 0; i < binding.numVertices; i++) {
+      box.expandByPoint(root.worldToLocal(point.fromArray(binding.pos, i * 3)));
+    }
+    const base = box.getCenter(new Vector3()).setY(box.min.y);
+    return root.localToWorld(base);
+  }
+
+  /** Records the bake and hides the pin markers of the source cloth. */
+  markBaked(entityId: string): void {
+    this.unbaked.delete(entityId);
+    this.entries.get(entityId)?.pinSet.applyVisibility(0, false);
+  }
+
+  getGrabRevision(): number {
+    return this.grabRevision;
+  }
+
+  private touchGrab(entityId: string): void {
+    this.unbaked.add(entityId);
+    this.grabRevision += 1;
+    this.lastGrabbedId = entityId;
+  }
+
   private saveGrabUndo(entityId: string, entry: SessionEntry): void {
+    this.touchGrab(entityId);
     this.grabUndo = [
       ...this.grabUndo.slice(1 - GRAB_UNDO_LIMIT),
       { entityId, pos: entry.binding.pos.slice() },
@@ -143,7 +188,7 @@ export class FabricClothSimulationParticipant {
   }
 
   hasGrabEdits(): boolean {
-    return this.grabUndo.length > 0;
+    return this.unbaked.size > 0;
   }
 
   undoGrab(): boolean {
@@ -152,6 +197,7 @@ export class FabricClothSimulationParticipant {
     if (!step || !entry) {return false;}
     entry.grip = null;
     entry.settle = 0;
+    this.touchGrab(step.entityId);
     entry.binding.pos.set(step.pos);
     entry.binding.oldPos.set(step.pos);
     flushBindingPlane(entry.binding);
@@ -227,6 +273,7 @@ export class FabricClothSimulationParticipant {
     const entry = this.entries.get(entityId);
     if (!entry) {return;}
     this.grabUndo = this.grabUndo.filter((step) => step.entityId !== entityId);
+    this.unbaked.delete(entityId);
     restoreFabricClothVerletMesh(entry.binding);
     entry.pinSet.dispose();
     this.entries.delete(entityId);

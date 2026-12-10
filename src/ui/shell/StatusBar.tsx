@@ -6,7 +6,7 @@ export function StatusBar() {
   const mode = useAppStore((s) => s.mode);
   const saveError = useAppStore((s) => s.saveError);
   const tool = VIEWPORT_TOOLS.find((entry) => entry.id === mode);
-  const modeLabel = tool ? `${tool.label} (${tool.shortcut})` : mode;
+  const modeLabel = tool ? `${tool.label} (${tool.shortcut})` : mode === 'grab' ? 'Grab cloth (G)' : mode;
 
   return (
     <footer className="status-bar" aria-label="Status">

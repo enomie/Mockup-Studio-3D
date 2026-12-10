@@ -1710,6 +1710,10 @@ The first `silk-fine` shader (30 threads x tileScale 20, strict over/under) look
 - Tool `G` on a frozen cloth. While dragging, the whole cloth runs its normal fabric physics and a small patch is
   held at the pointer; after release it settles for a second and is frozen again.
 - Shift lifts vertically, Alt smooths, [ ] change the grip size, Ctrl/Cmd+Z takes back a stroke
-  (own stack in the cloth session, not the scene history). Physics Start/Unfreeze/Reset ask before discarding.
+  (own stack in the cloth session, not the scene history). Grab sits under Freeze in the Physics panel.
+  Start/Unfreeze/Reset need a second press while unbaked folds would be lost (no `window.confirm`: the
+  embedded browser dismisses it silently).
+- Bake needs no selection with one cloth, places the result where the cloth hangs and hides the source;
+  Reset swaps the two back.
 - Rejected: simulating only a radius without gravity (first version). It produced sharp spikes, not silk.
 - No self-collision; the shape is only saved by baking.

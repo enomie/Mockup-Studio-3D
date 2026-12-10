@@ -214,6 +214,9 @@ export interface SceneApi {
   addAsset(assetKind: AssetKind): string;
   setUserBakedAssetResolver(resolver: UserBakedAssetResolver | null): void;
   canBakeSelectedEntity(): boolean;
+  getBakeTargetId(): string | null;
+  getClothGrabRevision(): number;
+  placeBakedCloth(userAsset: UserBakedAsset, sourceId: string): void;
   buildBakeFabricClothDraft(entityId: string): BakeFabricClothDraft | null;
   addAssetFromUserBaked(userAsset: UserBakedAsset, spawn?: { x: number; z: number }): string;
   removeEntity(entityId: string): void;

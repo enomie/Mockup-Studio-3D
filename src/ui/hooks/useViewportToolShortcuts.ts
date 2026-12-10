@@ -19,6 +19,11 @@ export function useViewportToolShortcuts(): void {
 
       const key = event.key.toLowerCase();
       const { mode: activeMode, clothGrab } = getAppState();
+      if (key === 'g') {
+        if (activeMode === 'grab') {setMode('select');}
+        else if (canGrabCloth()) {setMode('grab');}
+        return;
+      }
       if (activeMode === 'grab' && (key === '[' || key === ']' || key === 'escape')) {
         event.preventDefault();
         if (key === 'escape') {setMode('select');}
@@ -32,7 +37,6 @@ export function useViewportToolShortcuts(): void {
       const mode = VIEWPORT_TOOL_BY_KEY[key];
 
       event.preventDefault();
-      if (mode === 'grab' && !canGrabCloth()) {return;}
       setMode(mode);
     };
 

@@ -1,5 +1,4 @@
 import {
-  Hand,
   MousePointer2,
   Move,
   RotateCw,
@@ -8,7 +7,7 @@ import {
 } from 'lucide-react';
 import type { AppMode } from '@/scene/scene-api';
 
-type ViewportToolShortcut = 'W' | 'E' | 'R' | 'T' | 'G';
+type ViewportToolShortcut = 'W' | 'E' | 'R' | 'T';
 
 export interface ViewportToolDefinition {
   id: AppMode;
@@ -22,7 +21,6 @@ export const VIEWPORT_TOOLS: ViewportToolDefinition[] = [
   { id: 'translate', label: 'Move', icon: Move, shortcut: 'E' },
   { id: 'rotate', label: 'Rotate', icon: RotateCw, shortcut: 'R' },
   { id: 'scale', label: 'Scale', icon: Scaling, shortcut: 'T' },
-  { id: 'grab', label: 'Grab cloth', icon: Hand, shortcut: 'G' },
 ];
 
 export const VIEWPORT_TOOL_BY_KEY: Record<string, AppMode> = Object.fromEntries(

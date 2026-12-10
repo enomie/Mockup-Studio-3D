@@ -32,8 +32,9 @@ Klickpunkte hängen von der Fenstergröße ab. Immer erst Screenshot oder `find`
 
 Bedienhilfen (Gimbal, Pin-Kugel, Griffe, Raster) werden beim Export ausgeblendet (`src/engine/export-hide-helpers.ts`).
 
-**Falten von Hand:** Tuch einfrieren, `G` (Grab), Stoff mit der Maus ziehen; Shift hebt, Alt glättet,
-`[` `]` Griffgröße, Cmd+Z nimmt einen Zug zurück. Während des Ziehens läuft die normale Physik. Danach Bake.
+**Falten von Hand (Physics-Panel):** Start → Freeze → Grab (oder `G`) → ziehen (Shift hebt, Alt glättet,
+`[` `]` Griffgröße, Cmd+Z) → Bake. Bake setzt das gebackene Tuch an dieselbe Stelle und blendet das lebende
+aus; Reset tauscht zurück. Der eingebaute Browser beantwortet `window.confirm` still mit Abbrechen.
 
 ## 4. Default-Szene „Clothing“
 Definiert in `src/data/builtin-arrangements.ts`:

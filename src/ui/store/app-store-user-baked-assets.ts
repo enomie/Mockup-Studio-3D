@@ -10,12 +10,14 @@ function nextBakedClothName(): string {
   return `Fabric cloth (baked) ${count}`;
 }
 
+import { setMode } from './app-store-lighting-live';
+
 export function canBakeSelectedEntity(): boolean {
   return store.sceneApi?.canBakeSelectedEntity() ?? false;
 }
 
 export function bakeSelectedToUserAsset(): string | null {
-  const entityId = store.state.selectedEntityId;
+  const entityId = store.sceneApi?.getBakeTargetId();
   if (!entityId || !store.sceneApi) {return null;}
 
   const draft = store.sceneApi.buildBakeFabricClothDraft(entityId);
@@ -53,7 +55,9 @@ export function bakeSelectedToUserAsset(): string | null {
       },
     },
   });
-  store.emit();
+  if (store.state.mode === 'grab') {setMode('select');}
+  store.sceneApi.placeBakedCloth(entry, entityId);
+  store.syncEngineStateFromEngine();
   return id;
 }
 
