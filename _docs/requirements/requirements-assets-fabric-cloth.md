@@ -69,7 +69,7 @@ Texture auf der Stofffläche: **Cover** auf Plane mit **exakt** berechneten Maß
 **Description:** Rechteckige Bahn in **XZ** (Normal **+Y**). Ruhe = flach; Verformung **nur** über Rapier nach **Physik Start** → [`requirements-physics.md`](./requirements-physics.md).
 
 - Basis: **ein** rechteckiges Plane in **XZ** (`assetMeshRole: fabricCloth`); dünne Ausdehnung in **Y** für Schatten-Kontakt → [`requirements-shadows.md`](./requirements-shadows.md). **Kein** Ring-Grid, **keine** Border-Child-Meshes.
-- **Subdivision** (unabhängig vom Border-Inset — Border nur Shader): Sim-`PlaneGeometry` mit festem Gitter für **`fabric-cloth`** (Rapier-Session) — **kein** separates Ruhe-Quad; **kein** Topologie-Wechsel während `simulating` / `paused`. **User-Asset nach Bake** = separates gespeichertes Mesh → *Bake — User Asset (stiff)*. Footprint **width × height** (Bildbahn); feste Zellgröße **`FABRIC_CLOTH_SIM_CELL_SIZE_M`** (~1,25 cm) → [`requirements-physics.md`](./requirements-physics.md). Implementierung: `fabricClothGridSegments` + `buildFabricClothMesh` in `src/engine/fabric-cloth-geometry.ts`.
+- **Subdivision** (unabhängig vom Border-Inset — Border nur Shader): Sim-`PlaneGeometry` mit festem Gitter für **`fabric-cloth`** (Physik-Session) — **kein** separates Ruhe-Quad; **kein** Topologie-Wechsel während `simulating` / `paused`. **User-Asset nach Bake** = separates gespeichertes Mesh → *Bake — User Asset (stiff)*. Footprint **width × height** (Bildbahn); feste Zellgröße **`FABRIC_CLOTH_SIM_CELL_SIZE_M`** (~1,25 cm) → [`requirements-physics.md`](./requirements-physics.md). Implementierung: `fabricClothGridSegments` + `buildFabricClothMesh` in `src/engine/fabric-cloth-geometry.ts`.
 - **UV:** Cover-UV auf dem Grid; **Texturkoordinaten an Vertices** — Motiv-Ratio **nicht** per UV-Stretch verzerren; Border-TSL nutzt **`restPlaneXY`** (Ruhe-Plane-Meter, frozen), nicht deformiertes `position`.
 - **Cap:** Max. Zellen pro Achse / max. Partikel (Konstanten in `src/physics/constants.ts` oder `physics-settings`) — bei Überschreitung **clamp** (längere Kante begrenzt).
 - Rebuild bei: `screenImageId`, `sizeScale`, `fabricClothParams`, `materials.fabricClothMaterialId`. **Während Session:** Rebuild → Cloth-Sim **neu initialisieren** (kein halb altes Gitter).
@@ -137,53 +137,27 @@ Texture auf der Stofffläche: **Cover** auf Plane mit **exakt** berechneten Maß
 ---
 
 **Category:** Assets — Fabric cloth  
-**Title:** Simulation — Drape aus Fabric material  
-**Description:** **Kein** separates Physics-Drape-Dropdown — nur **`fabricClothMaterialId`**. Drape-Parameter kommen aus dem **Material-Preset** (optional `fabricDrape`) → [`requirements-materials.md`](./requirements-materials.md).
+**Title:** Simulation — CPU Verlet  
+**Description:** Kein `physicsBodyMode`-Toggle. Vollständige Sim-Spezifikation: [`cloth-physics.md`](../fabric-physics/cloth-physics.md); Session, Freeze, Grab, Bake → [`requirements-physics.md`](./requirements-physics.md).
 
-- **Resolver (implementiert):** `resolveFabricDrape(materialId)` in `src/physics/fabric-cloth-drape.ts` → Sim-Konstanten; Spawn in `prepareFabricClothSimSession` (`clothAnisotropic`, Partikelmasse, Surface-Collider).
+| Thema | Regel |
+|---|---|
+| **Solver** | CPU Verlet + SDF, fester Substep-Ablauf, Reibung an einer Stelle, Sleep — Details [`requirements-physics.md`](./requirements-physics.md) (*Fabric cloth — CPU Verlet*); kein OGC-lite |
+| **Mesh** | Physische **Doppelhülle** (Top/Bottom); Centerline-Partikel; `restPlaneXY` für Border-TSL unverändert |
+| **Tuning** | `fabricClothParams.physics` — Presets `silk` \| `satin` \| `linen` \| `chiffon` + Slider (wie Silk Studio Panel) |
+| **Pins** | `sim.pinnedCornersCount` 0–4; `sim.pinCorners[4]` in **Entity-Lokalraum**; Gizmo Phase E |
+| **Rest / Spawn** | `entity.transform` (Position, Rotation) + `sim.restPose` (lokales Offset/Extra-Rotation für Ruhegitter) |
+| **Material** | `fabricClothMaterialId` nur **Look** (PBR/Procedural); Preset-Buttons dürfen optional PBR-Felder setzen (wie Silk) — **nicht** Sim-Resolver über `fabricDrape` |
 
-| `fabricDrape.profile` | Mockup-Bedeutung | Typische Built-in-Zuordnung (Ziel) |
-|---|---|---|
-| `silk` | leicht, weich fallend | `material-silk` (UI **Fabric Silk**) |
-| `linen` | mittel | `material-fabric` (UI **Fabric Linen**, `fabric-linen`) |
-| `heavy` | schwerer, träger | Preset-ID beim Implementieren (z. B. dickes Web) |
-| `stiff` | steif, wenig Falten | Preset-ID beim Implementieren |
+**Panel-Reihenfolge:** Image → Material → **Fabric simulation** → Border → Dimensions → Position.
 
-| Sim-Größe | Quelle | Einheit |
-|---|---|---|
-| Flächendichte | `areaDensityKgPerM2` pro `profile` | kg/m² — Masse = Fläche × Dichte |
-| Stretch / Shear | Stiffness pro `profile` | Rapier-Äquivalent / 0–1 |
-| Bend / Damping | Konstanten pro `profile` | **nicht** PBR-`roughness` als Proxy |
-| Kontakt-Reibung | `FABRIC_PLANE_DYNAMIC_FRICTION` ± Profil-Offset | friction |
-
-**User-Material ohne `fabricDrape`:** Fallback **`linen`**. Preset-`color` beeinflusst **nur** Render-Struktur, **nicht** Albedo auf der Motivbahn (unverändert).
+**Geometrie-Subdiv:** fest (`FABRIC_CLOTH_SIM_CELL_SIZE_M`, `fabricClothGridSegments`).
 
 ---
 
 **Category:** Assets — Fabric cloth  
 **Title:** Schatten  
 **Description:** Stoff-Mesh: **`castShadow`** und **`receiveShadow`** — Pflicht → [`requirements-shadows.md`](./requirements-shadows.md). Dünne Plane: `material.shadowSide = DoubleSide` wie andere bildtragende Planes.
-
----
-
-**Category:** Assets — Fabric cloth  
-**Title:** Physik — Rapier SoftBody (implementiert)  
-**Description:** Kein `physicsBodyMode`-Toggle. Bei **World physics Start** pro Instanz ein Rapier **SoftBody** (`fabric-soft:${entityId}`) auf dem **gleichen** subdividierten Render-Mesh — **kein** Dynamic-Rigid-Plane-Proxy, **kein** separates Sim-Mesh. Details Session, Margin, Freeze → [`requirements-physics.md`](./requirements-physics.md).
-
-| Aspekt | Regel |
-|---|---|
-| **Teilnehmer** | `FabricClothPhysicsColliders` — `SoftBodyDesc.clothAnisotropic` aus Mesh-Ruhepose + `resolveFabricDrape(fabricClothMaterialId)` |
-| **Kollision** | Soft-Body-**Surface-Collider** (Partikel-Radius **`PHYSICS_COLLIDER_MARGIN_M`**, 5 mm) gegen Boden und rigide Props (Fixed/Dynamic) |
-| Footprint **X/Z** | **Bildbahn-Maß** (wie Mesh) — Border-Inset ändert Kollision **nicht** |
-| Stapel mit **Block** | Kontakt über Partikel + Partner-Margins — sichtbarer Spalt typ. **~1 cm** (je **0,5 cm** Collider-Margin) → [`requirements-physics.md`](./requirements-physics.md) |
-| **Render-Mesh** | Dünn in Y (Schatten); Deformation = Vertex-**`position`**-Sync aus Partikeln |
-| **Damping** | Aus Drape-Profil — **nicht** `PHYSICS_DYNAMIC_*` (nur rigide Dynamic-Bodies) |
-| **Gitter** | Siehe **Geometrie — Flatlay-Mesh**; fest hardcoded (`FABRIC_CLOTH_SIM_CELL_SIZE_M`), kein Panel |
-| **Freeze (`paused`)** | Letzte Vertex-Deformation **sichtbar** — **kein** `tick`-Sync (Voraussetzung für **Bake** in die Assets-Liste) |
-| **Reset** | Sim-Gitter flach; Snapshot-Transform; SoftBody entfernt — **kein** Löschen von User-Assets aus dem Katalog |
-| **Export** | WYSIWYG aus aktuellem Mesh; Instanz aus **gebackenem User-Asset** = steife Geometrie wie platziert → [`requirements-export.md`](./requirements-export.md) |
-
-**Historisch (entfernt):** Dynamic-Box- / Plane-Proxy (`fabric-physics:${entityId}`).
 
 ---
 
@@ -217,7 +191,7 @@ type FabricClothParams = {
 - `setFabricClothParams(entityId, partial: Partial<FabricClothParams>)`
 - `setEntityMaterial(entityId, 'fabricClothMaterialId', materialId)`
 
-**Szene-Panel (Right):** **Image** → **Material** (Fabric drape Presets) → **Border** → **Dimensions** (Width, Height gekoppelt — **kein** Size-Feld) → **Position** (Pos/Rot). Verformung nur **Physics → Start** (Rapier).
+**Szene-Panel (Right):** **Image** → **Material** → **Fabric simulation** → **Border** → **Dimensions** (Width, Height gekoppelt — **kein** Size-Feld) → **Position** (Pos/Rot). Verformung nur **Physics → Start** (Rapier).
 
 ---
 
@@ -245,7 +219,7 @@ type FabricClothParams = {
 | **Trigger (UI)** | Button **Bake** in **Right → Physics** — **nicht** beim Freeze-Klick allein. Das Ergebnis wird an Stelle des Quell-Tuchs eingesetzt → [`requirements-physics.md`](./requirements-physics.md) |
 | **Katalog** | Neue Zeile unter **Assets** neben Built-ins: Anzeigename (User, Default z. B. „Fabric cloth (baked)“ + fortlaufend), Thumbnail aus Pose; `source: 'user'`; **Remove** aus Katalog |
 | **Platzierung** | Drop/Klick wie Built-in → neue Entity mit **festem** deformiertem Mesh; **`assetKind`** Ziel: **`fabric-cloth-baked`** (oder äquivalent — **kein** World-physics-Teilnehmer) |
-| **Physik** | **Kein** SoftBody bei Start/Freeze/Reset der World-Session; **kein** `fabric-cloth`-Sim auf Instanzen aus gebackenem User-Asset — rein **statisches** Mesh (optional später: rigid fixed collider TBD, v1: Schatten-Mesh wie Block-Plane) |
+| **Physik** | **Keine** Stoffsimulation bei Start/Freeze/Reset der World-Session; **kein** `fabric-cloth`-Sim auf Instanzen aus gebackenem User-Asset — rein **statisches** Mesh (optional später: rigid fixed collider TBD, v1: Schatten-Mesh wie Block-Plane) |
 | **Gizmo** | Move/Rotate nach Platzierung erlaubt (nicht an World-`simulating` gebunden); Uniform-Scale-Regel wie `fabric-cloth` |
 | **Pivot (Bake)** | **Basis-Pivot:** Footprint in **X/Z zentriert**, **tiefster Punkt = Entity-Y 0** — Tuch liegt nach Platzierung auf dem Ground, Gizmo sitzt an der Tuch-Unterkante. Gesetzt in `normalizeFabricClothBakedMeshPayload` (Bake **und** Load → repariert Legacy-Payloads mit Vor-Fall-Ursprung) |
 | **Gespeicherte Daten** | Deformierte **`position`** (+ `normal`, `uv`, **`restPlaneXY`**), Topologie (Indices/Segmente), **`planeWidthM`** / **`planeHeightM`** (Footprint für Border-TSL), **Default** beim Bake: `screenImageId`, `materials.fabricClothMaterialId`, `fabricClothParams` (Border) der Quell-Instanz; **kein** Rapier-State |
@@ -310,25 +284,6 @@ type FabricClothParams = {
 | **Bordüre** | `fabricClothParams.borderColor` — einfarbig, beidseitig, **kein** User-Bild |
 
 Preset-Namen (z. B. „Fabric Silk“) beschreiben **Oberflächenverhalten**, nicht „rotes/seidenfarbenes Tuch ohne Bild“. Mockups: Muster, Logos, Fotos — alles über **Images**.
-
----
-
-**Category:** Assets — Fabric cloth  
-**Title:** Simulation — CPU Verlet (Ziel; ersetzt Rapier-Abschnitte oben)  
-**Description:** Normativ ab Phase A. Vollständige Sim-Spezifikation: [`cloth-physics.md`](../fabric-physics/cloth-physics.md). **Superseded (Historie):** Abschnitte *Simulation — Drape aus Fabric material* und *Physik — Rapier SoftBody* gelten nur bis Code-Port abgeschlossen.
-
-| Thema | Regel |
-|---|---|
-| **Solver** | CPU Verlet + SDF, fester Substep-Ablauf, Reibung an einer Stelle, Sleep — Details [`requirements-physics.md`](./requirements-physics.md) (*Fabric cloth — CPU Verlet*); kein Rapier SoftBody, kein OGC-lite |
-| **Mesh** | Physische **Doppelhülle** (Top/Bottom); Centerline-Partikel; `restPlaneXY` für Border-TSL unverändert |
-| **Tuning** | `fabricClothParams.physics` — Presets `silk` \| `satin` \| `linen` \| `chiffon` + Slider (wie Silk Studio Panel) |
-| **Pins** | `sim.pinnedCornersCount` 0–4; `sim.pinCorners[4]` in **Entity-Lokalraum**; Gizmo Phase E |
-| **Rest / Spawn** | `entity.transform` (Position, Rotation) + `sim.restPose` (lokales Offset/Extra-Rotation für Ruhegitter) |
-| **Material** | `fabricClothMaterialId` nur **Look** (PBR/Procedural); Preset-Buttons dürfen optional PBR-Felder setzen (wie Silk) — **nicht** Sim-Resolver über `fabricDrape` |
-
-**Panel-Reihenfolge (Ziel):** Image → Material → **Fabric simulation** → Border → Dimensions → Position.
-
-**Geometrie-Subdiv:** bis Phase D unverändert (`FABRIC_CLOTH_SIM_CELL_SIZE_M`, `fabricClothGridSegments`).
 
 ---
 

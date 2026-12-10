@@ -13,7 +13,7 @@ Zentrale Projektbeschreibung. Detail-Requirements in den verlinkten Kategorie-Da
 | [`requirements-lighting-presets.md`](./requirements-lighting-presets.md) | Light rigs (Left): Lighting-Presets, User-Save — v1 live |
 | [`requirements-shadows.md`](./requirements-shadows.md) | Szene-Schatten: Qualität, mm-Kontakt, Cast/Receive, Engine |
 | [`requirements-antialiasing.md`](./requirements-antialiasing.md) | Viewport MSAA + SMAA, Mirror-Samples |
-| [`requirements-physics.md`](./requirements-physics.md) | Rapier: Start/Freeze; Block Fixed/Dynamic + Dichte; Stoff **SoftBody**-Cloth (festes Subdivision-Grid); Drape aus Material; Collider-Margin 5 mm; Gravity scale 0,01–2 |
+| [`requirements-physics.md`](./requirements-physics.md) | Start/Freeze/Grab/Bake; Block Fixed/Dynamic + Dichte (Rapier); Stoff als CPU **Verlet** mit festem Gitter; Collider-Margin 5 mm; Gravity scale 0,01–2 |
 | [`requirements-physics-test.md`](./requirements-physics-test.md) | Physics-Panel: rigid Fall-Test (0,1 m Würfel, Start/Stop) |
 | [`requirements-scene-placement.md`](./requirements-scene-placement.md) | Entities, Select, Move, Rotate, Scale, Viewport-Input |
 | [`requirements-gimbals.md`](./requirements-gimbals.md) | Transform-Gizmo: Translate, Rotate, Scale (uniform), Input |

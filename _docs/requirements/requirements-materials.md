@@ -444,35 +444,9 @@ Tint auf Entity-Slots (`faceTints`) multipliziert weiterhin Preset-Farbe — wie
 
 ---
 
-**Category:** Materials  
-**Title:** Fabric drape profile (simulation only)  
-**Description:** Nur für **`fabric-cloth`**: Drape aus **`fabricClothMaterialId`**, **kein** separates Physics-Panel-Dropdown. Optionales Preset-Feld (Ziel):
-
-```typescript
-fabricDrape?: {
-  profile: 'silk' | 'linen' | 'heavy' | 'stiff';
-};
-```
-
-| Built-in (Ziel) | `fabricDrape.profile` |
-|---|---|
-| `material-silk` | `silk` |
-| `material-fabric` | `linen` |
-| `heavy` / `stiff` Presets | IDs beim Implementieren — Profile `heavy` / `stiff` |
-
-**User-Material** ohne `fabricDrape`: Resolver-Fallback **`linen`**. **Duplicate** eines Built-ins: `fabricDrape` mitkopieren wenn gesetzt. Sim-Konstanten-Tabelle → [`requirements-physics.md`](./requirements-physics.md) (Fabric cloth — Cloth-Mesh). Preset-`color` bleibt auf der Stoff-**Motivbahn** ignoriert → [`requirements-assets-fabric-cloth.md`](./requirements-assets-fabric-cloth.md).
-
----
-
-**Category:** Materials  
-**Title:** Fabric drape profile — superseded for simulation (Phase A)  
-**Description:** **`fabricDrape` auf Material-Presets steuert die Stoff-Simulation nicht mehr** (Ziel: CPU Verlet). Simulation nutzt **`fabricClothParams.physics`** am Entity → [`requirements-assets-fabric-cloth.md`](./requirements-assets-fabric-cloth.md).
-
-| Thema | Regel |
-|---|---|
-| **Legacy** | Feld `fabricDrape` in Preset-JSON darf bleiben für alte Duplikate; **kein** laufender `resolveFabricDrape(materialId)` als Sim-Quelle (Entfernung Phase G) |
-| **`addAsset('fabric-cloth')`** | **Einmalig** initiale `physics`-Preset-Zuordnung aus `fabricClothMaterialId` (z. B. `material-silk` → `silk`, `material-fabric` → `linen`) — danach unabhängig vom Material |
-| **Look** | `fabricClothMaterialId` unverändert für PBR/Procedural |
+**Category:** Materials — Fabric cloth  
+**Title:** Stoff-Material bestimmt nur den Look  
+**Description:** `fabricClothMaterialId` steuert Optik (PBR/Procedural), **nicht** die Simulation. Das Fallverhalten kommt aus **`fabricClothParams.physics`** am Entity → [`requirements-assets-fabric-cloth.md`](./requirements-assets-fabric-cloth.md). Das Preset-Feld `fabricDrape` existiert noch im Datenmodell, wirkt aber nicht auf die Simulation.
 
 ---
 

@@ -257,7 +257,7 @@ Wechsel Perspective ↔ Orthographic behält **Target + Pan-Offset** bei. Export
 
 **Category:** Code — Fabric cloth  
 **Title:** Rapier cloth — Engine-Grenzen  
-**Description:** Physik in **`src/physics/`** + Session in **`src/engine/`** — ein Rapier-`step` pro Frame. Stoff: `FabricClothPhysicsColliders` (Rapier **SoftBody** + Vertex-Sync). → [`requirements-physics.md`](./requirements-physics.md).
+**Description:** Physik in **`src/physics/`** + Session in **`src/engine/`** — ein Rapier-`step` pro Frame. Stoff: eigener CPU-Verlet-Solver (`FabricClothSimulationParticipant`, `src/physics/cloth/`). → [`requirements-physics.md`](./requirements-physics.md).
 
 ---
 

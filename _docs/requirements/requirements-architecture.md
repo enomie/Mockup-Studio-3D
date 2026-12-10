@@ -147,10 +147,10 @@ Verknüpfte Feature-Docs: [`requirements-scenes.md`](./requirements-scenes.md), 
 ---
 
 **Category:** Architecture — Physics / Fabric cloth  
-**Title:** Rapier Sim-State vs. Render-Mesh (kein SAB)  
+**Title:** Stoff Sim-State vs. Render-Mesh (kein SAB)  
 **Description:** Deformierbares `fabric-cloth` hält **Simulation** und **Anzeige** getrennt, **ohne** `SharedArrayBuffer`:
 
-1. **Live sim** — Rapier **SoftBody** + deformed `BufferGeometry` während **`simulating`**; **`paused` (Freeze)** = letzte Deformation **sichtbar**, kein Vertex-Sync aus `tick`.
+1. **Live sim** — CPU **Verlet** schreibt die `BufferGeometry` während **`simulating`**; **`paused` (Freeze)** = letzte Deformation **sichtbar**, Änderungen nur durch **Grab**.
 2. **Bake (User-Asset)** — Nach Freeze: **Bake** schreibt Katalog-Eintrag (`fabric-cloth-baked` in v1), setzt ihn an Stelle des Tuchs → Project Save. Zielwahl und Grab → [`requirements-physics.md`](./requirements-physics.md); Querschnitt Registry → [`requirements-assets.md`](./requirements-assets.md); Stoff → [`requirements-assets-fabric-cloth.md`](./requirements-assets-fabric-cloth.md).
 3. **Export** — **WYSIWYG** aus aktuellem Mesh; kein PNG-Bake-Schritt.
 
@@ -165,14 +165,14 @@ Verknüpfte Feature-Docs: [`requirements-scenes.md`](./requirements-scenes.md), 
 | Rolle | Asset-Kinds | Idle (vor Start) | Nach **Start** |
 |---|---|---|---|
 | **Rigid primitives** | `block`, `cylinder`, `sphere` | **Fixed:** Rapier Fixed-Collider; **Dynamic:** kein Body | **Dynamic:** Rapier Dynamic-Body; **Fixed:** bleibt Fixed |
-| **Fabric cloth** | `fabric-cloth` | Kein SoftBody | Rapier **SoftBody** (`FabricClothPhysicsColliders`) |
+| **Fabric cloth** | `fabric-cloth` | Keine Simulation | CPU **Verlet** (`FabricClothSimulationParticipant`) |
 
-**Engine:** Ein Service **`RigidPrimitivePhysicsColliders`** (ehem. nur Block) implementiert `WorldPhysicsDynamicParticipant` — `spawnSessionDynamics`, `clearSessionDynamics`, `syncEntityTransformsFromPhysics`, `reconcileEntity` pro Entity. **Fabric:** `FabricClothPhysicsColliders` als zweiter Dynamic-Participant. **Scene-Layer:** Zähler/Hilfen in [`physics-participants.ts`](../../src/scene/physics-participants.ts) (kein Session-Phase-State — Phase lebt in der Engine).
+**Engine:** Ein Service **`RigidPrimitivePhysicsColliders`** (ehem. nur Block) implementiert `WorldPhysicsDynamicParticipant` — `spawnSessionDynamics`, `clearSessionDynamics`, `syncEntityTransformsFromPhysics`, `reconcileEntity` pro Entity. **Fabric:** `FabricClothSimulationParticipant` als zweiter Dynamic-Participant. **Scene-Layer:** Zähler/Hilfen in [`physics-participants.ts`](../../src/scene/physics-participants.ts) (kein Session-Phase-State — Phase lebt in der Engine).
 
 **Rapier Body-IDs:**
 
 - Rigid primitives: **`physics:${assetKind}:${entityId}`** (z. B. `physics:block:…`).
-- Fabric: **`fabric-soft:${entityId}`** (SoftBody, eigener Namespace).
+- Fabric cloth: **kein** Rapier-Body.
 - Ground: feste ID in `PhysicsWorld` (kein Asset).
 
 **Shared helpers:** [`physics-rigid-body.ts`](../../src/scene/physics-rigid-body.ts) — `physicsBodyMode`, Dichte-Clamps, Masse aus Volumen; Collider-Formen unter `src/physics/*-collider-shape.ts`. Details Margin / Damping → [`requirements-physics.md`](./requirements-physics.md). Assets → Block [`requirements-assets-block.md`](./requirements-assets-block.md), Cylinder [`requirements-assets-cylinder.md`](./requirements-assets-cylinder.md), Sphere [`requirements-assets-sphere.md`](./requirements-assets-sphere.md).

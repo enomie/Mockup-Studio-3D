@@ -199,7 +199,7 @@ Texture-Load: `resolveImageTexture(imageId)` intern → [`requirements-images.md
 
 **Category:** Assets  
 **Title:** Fabric cloth (Stoffbahn)  
-**Description:** Vollständige Anforderungen für `assetKind: fabric-cloth` — **waagrecht** auf Ground, Bild **Ober- und Unterseite**, **Fabric (drape)**-Material, optional **Border**, Rapier-Simulation → [`requirements-assets-fabric-cloth.md`](./requirements-assets-fabric-cloth.md). **Farbe:** Motiv **nur** `screenImageId`; Bordüre **nur** `borderColor` (Ring am selben Mesh).
+**Description:** Vollständige Anforderungen für `assetKind: fabric-cloth` — **waagrecht** auf Ground, Bild **Ober- und Unterseite**, **Fabric**-Material, optional **Border**, Rapier-Simulation → [`requirements-assets-fabric-cloth.md`](./requirements-assets-fabric-cloth.md). **Farbe:** Motiv **nur** `screenImageId`; Bordüre **nur** `borderColor` (Ring am selben Mesh).
 
 ---
 
