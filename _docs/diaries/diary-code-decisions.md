@@ -1681,3 +1681,8 @@ The first `silk-fine` shader (30 threads x tileScale 20, strict over/under) look
 
 - **Entscheidung:** Die starren Collider-Shapes bleiben im Rapier-Format (innerer Kern, Rundung kommt dazu). `build-scene-collider-snapshot.ts` rechnet für die Stoff-SDF auf Außenmaße um. Vorher stach ein Würfel mit 5 cm Radius um 4,5 cm durchs Tuch; bei 5 mm hob sich der Fehler mit dem Rand auf und blieb unbemerkt.
 - Zylinderkanten sind für den Stoff weiterhin scharf.
+
+## 2026-12 – Shadow-Map-Größe nur über `mapSize`
+
+- **Entscheidung:** `applyShadowMapQuality` setzt nur `shadow.mapSize`; Three.js (`ShadowNode.renderShadow`) passt das Render-Target selbst an. Das frühere `shadow.map.dispose()` ließ den ersten Bildexport nach dem Laden mit grauer Fläche statt Schatten rendern.
+- **Verworfen:** Vorlauf-Frame vor dem Erfassen (nicht nötig, kostet einen 8k-Renderdurchlauf).

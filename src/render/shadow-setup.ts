@@ -78,11 +78,8 @@ export function applyShadowMapQuality(
   radius = SHADOW_SOFTNESS_DEFAULT,
   mapSize = SHADOW_MAP_SIZE,
 ): void {
-  if (shadow.mapSize.x !== mapSize || shadow.mapSize.y !== mapSize) {
-    shadow.map?.dispose();
-    shadow.map = null;
-    shadow.mapSize.set(mapSize, mapSize);
-  }
+  // Three resizes the shadow render target itself; disposing it here leaves the next frame without one.
+  shadow.mapSize.set(mapSize, mapSize);
   shadow.radius = shadowRadiusForMapSize(radius, mapSize);
   shadow.bias = SHADOW_DEPTH_BIAS;
   shadow.normalBias = SHADOW_NORMAL_BIAS;
