@@ -83,7 +83,10 @@ import {
   isFabricClothFamilyAssetKind,
   isFabricRuntimeTuningPatch,
 } from '@/scene/asset-fabric-cloth';
-import { fabricClothPhysicsParamsFromMaterialId } from '@/config/fabric-physics-presets';
+import {
+  fabricClothPhysicsParamsFromMaterialId,
+  fabricClothPhysicsParamsFromPresetKey,
+} from '@/config/fabric-physics-presets';
 import { cloneAssetMaterials } from '@/scene/material-types';
 import { entityUsesMaterial } from './entity-material-usage';
 import { applyLivePreset, isLiveMaterial } from '@/materials/live-material';
@@ -450,6 +453,10 @@ export class AssetSystem {
       this.registry.setKindParams('block', entityId, entry.blockParams);
       needsRebuild = true;
     }
+    if (entry.sphereParams) {
+      this.registry.setKindParams('sphere', entityId, entry.sphereParams);
+      needsRebuild = true;
+    }
     if (entry.cylinderParams) {
       this.registry.setKindParams('cylinder', entityId, entry.cylinderParams);
       needsRebuild = true;
@@ -461,11 +468,13 @@ export class AssetSystem {
     if (isFabricClothAssetKind(entry.assetKind)) {
       // Pin anchors follow the final size, not the spawn size.
       const edgeM = FABRIC_CLOTH_REF_WIDTH_M * (entry.sizeScale ?? 1);
+      const sim = defaultFabricClothSimParams({ widthM: edgeM, heightM: edgeM });
+      entry.pinAnchors?.forEach((anchor, corner) => { sim.pinCorners[corner] = { ...anchor }; });
       this.registry.setKindParams('fabricCloth', entityId, {
-        sim: {
-          ...defaultFabricClothSimParams({ widthM: edgeM, heightM: edgeM }),
-          pinnedCornersCount: entry.pinnedCornersCount ?? 0,
-        },
+        sim: { ...sim, pinnedCornersCount: entry.pinnedCornersCount ?? 0 },
+        ...(entry.fabricPhysicsPreset === undefined
+          ? {}
+          : { physics: fabricClothPhysicsParamsFromPresetKey(entry.fabricPhysicsPreset) }),
         ...(entry.borderWidthM === undefined
           ? {}
           : { borderEnabled: true, borderWidthM: entry.borderWidthM }),
@@ -502,11 +511,6 @@ export class AssetSystem {
         entry.materialSlot,
         entry.materialId,
       );
-      if (entry.materialSlot === 'fabricClothMaterialId') {
-        this.registry.setKindParams('fabricCloth', entityId, {
-          physics: fabricClothPhysicsParamsFromMaterialId(entry.materialId),
-        });
-      }
       needsRebuild = true;
     }
 

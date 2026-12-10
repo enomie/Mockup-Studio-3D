@@ -1,3 +1,6 @@
+import type { FabricPhysicsPresetKey } from '@/config/fabric-physics-presets';
+import type { FabricClothVec3 } from '@/scene/asset-fabric-cloth';
+import type { SphereParams } from '@/scene/asset-sphere';
 import type { AssetEntity, AssetKind } from '@/scene/entity-types';
 import type { PatchNode } from '@/scene/patch-nodes';
 import type { MaterialEntitySlot } from '@/scene/material-types';
@@ -23,6 +26,12 @@ export interface ArrangementSpawn {
   pinnedCornersCount?: number;
   /** Enables the inset border with this width in meters (`fabric-cloth`). */
   borderWidthM?: number;
+  /** Entity-local pin positions, replacing the corners in pin order (`fabric-cloth`). */
+  pinAnchors?: readonly FabricClothVec3[];
+  /** Drape behavior; independent of the surface material (`fabric-cloth`). */
+  fabricPhysicsPreset?: FabricPhysicsPresetKey;
+  /** Overrides for the sphere kind defaults (`sphere`). */
+  sphereParams?: Partial<SphereParams>;
   materialSlot?: MaterialEntitySlot;
   materialId?: string;
   /** Overrides for the block kind defaults (`block`). */
