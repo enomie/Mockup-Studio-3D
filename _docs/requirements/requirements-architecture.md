@@ -151,7 +151,7 @@ Verknüpfte Feature-Docs: [`requirements-scenes.md`](./requirements-scenes.md), 
 **Description:** Deformierbares `fabric-cloth` hält **Simulation** und **Anzeige** getrennt, **ohne** `SharedArrayBuffer`:
 
 1. **Live sim** — Rapier **SoftBody** + deformed `BufferGeometry` während **`simulating`**; **`paused` (Freeze)** = letzte Deformation **sichtbar**, kein Vertex-Sync aus `tick`.
-2. **Bake (User-Asset)** — Nach Freeze: User wählt **eine** bake-fähige Entity (Selektion), **Bake** schreibt Katalog-Eintrag (`fabric-cloth-baked` in v1) → Project Save. Querschnitt Auswahl/Registry → [`requirements-assets.md`](./requirements-assets.md); Stoff → [`requirements-assets-fabric-cloth.md`](./requirements-assets-fabric-cloth.md).
+2. **Bake (User-Asset)** — Nach Freeze: **Bake** schreibt Katalog-Eintrag (`fabric-cloth-baked` in v1), setzt ihn an Stelle des Tuchs → Project Save. Zielwahl und Grab → [`requirements-physics.md`](./requirements-physics.md); Querschnitt Registry → [`requirements-assets.md`](./requirements-assets.md); Stoff → [`requirements-assets-fabric-cloth.md`](./requirements-assets-fabric-cloth.md).
 3. **Export** — **WYSIWYG** aus aktuellem Mesh; kein PNG-Bake-Schritt.
 
 **World physics session** (Snapshot, Start/Reset) ≠ **Bake** ≠ Export. → [`requirements-physics.md`](./requirements-physics.md), [`requirements-export.md`](./requirements-export.md).

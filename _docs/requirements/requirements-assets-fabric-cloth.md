@@ -240,9 +240,9 @@ type FabricClothParams = {
 | Aspekt | Regel |
 |---|---|
 | **Was genau?** | **Nur die selektierte Instanz:** deformiertes Stoff-**Mesh** (nach Glättungs-Pipeline), plus **Default-Metadaten** für neue Platzierungen (`screenImageId`, `fabricClothMaterialId`, `fabricClothParams`, Transform der Entity **nicht** im Katalog — nur Mesh/Defaults; Platzierung = neuer Spawn wie Built-in) |
-| **Auswahl** | **`selectedEntityId`** muss diese `fabric-cloth`-Instanz sein — siehe Querschnitt; bei mehreren Tüchern explizit anklicken, dann Bake |
+| **Auswahl** | Selektiertes Tuch, sonst das zuletzt per Grab gegriffene, sonst das einzige; bei mehreren anklicken |
 | **Voraussetzung** | World-Physics **`paused`**; diese Instanz hat aktive Cloth-Session + deformiertes Mesh (letzter Sim-Sync) |
-| **Trigger (UI)** | **Primär:** Button **Bake** in **Right → Physics** (World physics, neben Start/Freeze/Reset) nach Selektion im Viewport — **nicht** beim Freeze-Klick allein. **Optional:** gleiche Aktion im Szene-Panel der selektierten Entity |
+| **Trigger (UI)** | Button **Bake** in **Right → Physics** — **nicht** beim Freeze-Klick allein. Das Ergebnis wird an Stelle des Quell-Tuchs eingesetzt → [`requirements-physics.md`](./requirements-physics.md) |
 | **Katalog** | Neue Zeile unter **Assets** neben Built-ins: Anzeigename (User, Default z. B. „Fabric cloth (baked)“ + fortlaufend), Thumbnail aus Pose; `source: 'user'`; **Remove** aus Katalog |
 | **Platzierung** | Drop/Klick wie Built-in → neue Entity mit **festem** deformiertem Mesh; **`assetKind`** Ziel: **`fabric-cloth-baked`** (oder äquivalent — **kein** World-physics-Teilnehmer) |
 | **Physik** | **Kein** SoftBody bei Start/Freeze/Reset der World-Session; **kein** `fabric-cloth`-Sim auf Instanzen aus gebackenem User-Asset — rein **statisches** Mesh (optional später: rigid fixed collider TBD, v1: Schatten-Mesh wie Block-Plane) |

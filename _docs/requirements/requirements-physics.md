@@ -127,10 +127,13 @@ Kurzzeitiges numerisches Zittern beim Stillstand ist tolerierbar; Rapier **`slee
 |---|---|
 | **Start** | Snapshot Transforms; spawn **Dynamic**-Bodies (Mode **dynamic** + Stoff); **simulating** |
 | **Freeze** | Phase **paused** — Dynamic-Bodies **`sleep()`**; Stoff: **kein** weiterer Vertex-Sync aus Rapier. Voraussetzung für **Bake** (User-Asset) — Bake ist **eigener** Button, nicht automatisch beim Freeze. |
-| **Bake** | Nur bei **`paused`**; Ziel = **`selectedEntityId`** (muss bake-fähig sein, v1: `fabric-cloth` mit Cloth-Session). Schreibt **User-Asset** in Left **Assets** — → [`requirements-assets.md`](./requirements-assets.md). **Disabled** ohne gültige Selektion. |
+| **Grab** | Nur bei **`paused`** mit sichtbarem Stoff (Button unter Freeze, Taste `G`). Siehe *Grab* unten. |
+| **Bake** | Nur bei **`paused`**; Ziel = selektiertes Tuch, sonst das zuletzt gegriffene, sonst das einzige. Schreibt **User-Asset** in Left **Assets** (→ [`requirements-assets.md`](./requirements-assets.md)), setzt es **deckungsgleich** in die Szene und blendet das Quell-Tuch aus. **Reset** tauscht beide Sichtbarkeiten zurück. |
 | **Reset** | Dynamics weg; Transforms = Snapshot; **idle** |
 
-`startWorldPhysics()`, `toggleWorldPhysicsPause()`, `resetWorldPhysics()`, `bakeSelectedToUserAsset()` (Ziel-API) — **Right Sub-Panel Physics** (Start / Freeze / **Bake** / Reset), **kein** globaler Tastatur-Shortcut v1.
+`startWorldPhysics()`, `toggleWorldPhysicsPause()`, `resetWorldPhysics()`, `bakeSelectedToUserAsset()` — **Right Sub-Panel Physics** (Start / Freeze / **Grab** / **Bake** / Reset).
+
+**Grab (Falten von Hand):** Während des Ziehens läuft die normale Stoff-Physik für das ganze Tuch, ein kleiner Fleck (**Grip**, 1–12 cm, Default 3, Regler oben, `[` `]`) wird am Mauszeiger gehalten; nach dem Loslassen setzt sich der Stoff kurz und friert wieder ein. **Shift** hebt senkrecht, **Alt** glättet, Ctrl/Cmd+Z nimmt einen Zug zurück (eigener Stapel der Session), `Esc`/`G` beendet. Würden Start / Unfreeze / Reset ungebackene Falten verwerfen, braucht es einen **zweiten Klick** (Hinweis im Panel, kein Browser-Dialog).
 
 ---
 
@@ -150,7 +153,7 @@ Kurzzeitiges numerisches Zittern beim Stillstand ist tolerierbar; Rapier **`slee
 
 **Category:** Physics  
 **Title:** Global Physics-Panel  
-**Description:** Right Nav **Physics**: **World physics** (Start / Freeze / **Bake** / Reset), **Test**, **Gravity scale** (**0,01–2**, Default **1** — Minimum **0,01**, kein Null-Schwerkraft). Kein Ersatz für **Fixed/Dynamic** am Objekt. **Bake** lebt primär hier (zusätzlich optional dieselbe Aktion im Szene-Panel der Selektion).
+**Description:** Right Nav **Physics**: **World physics** (Start / Freeze / **Grab** / **Bake** / Reset), **Test**, **Gravity scale** (**0,01–2**, Default **1** — Minimum **0,01**, kein Null-Schwerkraft). Kein Ersatz für **Fixed/Dynamic** am Objekt. **Bake** lebt primär hier (zusätzlich optional dieselbe Aktion im Szene-Panel der Selektion).
 
 **Userflow — Stoff als User-Asset (v1, normativ):**
 
@@ -158,9 +161,9 @@ Kurzzeitiges numerisches Zittern beim Stillstand ist tolerierbar; Rapier **`slee
 2. **Start** — World physics **`simulating`**; Tuch drapiert.
 3. **Freeze** — Phase **`paused`**; Pose bleibt sichtbar (grobes Sim-Mesh).
 4. Im **Viewport** das zu backende Tuch **mit der Maus selektieren** (Raycast/Pick wie üblich; bei mehreren Tüchern explizit das richtige).
-5. **Bake** im Physics-Panel — ein neuer **User-Asset**-Eintrag in **Left → Assets**; Quell-Instanz **bleibt** in der Szene (`paused`).
+5. **Bake** im Physics-Panel — neuer **User-Asset**-Eintrag in **Left → Assets**; er steht an Stelle der Quell-Instanz in der Szene, diese ist ausgeblendet (`paused`).
 
-**Reihenfolge Selektion:** Freeze **vor** Selektion wie oben ist der Referenz-Flow; Selektion **vor** Freeze ist erlaubt, solange beim Bake-Klick **`paused`** + bake-fähige Selektion gilt. **Bake** während **`simulating`** oder ohne Selektion: **nicht**.
+**Selektion** ist bei nur einem Tuch nicht nötig. **Bake** während **`simulating`**: **nicht**.
 
 ---
 

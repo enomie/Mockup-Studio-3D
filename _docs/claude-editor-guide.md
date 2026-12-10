@@ -25,8 +25,8 @@ Klickpunkte hängen von der Fenstergröße ab. Immer erst Screenshot oder `find`
 2. **Motiv:** Images → Bild laden, dann am Tuch unter Scene → Image wählen.
 3. **Bordüre:** Scene → Border: Enable, Width `0.0030` (3 mm), Color = häufigste Farbe am Bildrand.
 4. **Fallen lassen:** Physics → Start, 6–8 s warten, Freeze. `Reset` setzt das Tuch flach zurück.
-5. **Backen:** Tuch auswählen (sonst ist Bake grau) → Bake. Das gebackene Teil steht unten in Assets;
-   beim Platzieren liegt es versetzt (Pos X auf 0 setzen).
+5. **Backen:** Physics → Bake. Das gebackene Tuch steht an derselben Stelle (und unten in Assets).
+   Aus Assets neu platziert liegt es versetzt.
 6. **Export:** Export-Button oben. 1:1 ergibt 3840×3840 PNG (ca. 10 MB). Für Transparenz zusätzlich
    „Contact shadows only“, sonst füllt der Boden das Bild.
 
@@ -132,10 +132,26 @@ Beim Ersetzen in `builtin-arrangements.ts` gezielt arbeiten: dieselben Material-
 
 ## 9. Serie: viele Motive im selben Faltenwurf
 1. Eingefrorenes Tuch backen (192×192, viel feiner als die 64×64-Simulation).
-2. Vor dem Szenenwechsel die Lage des Live-Tuchs lesen: `sceneApi` → Engine → `fabricClothSimulation.entries`,
-   aus `binding.pos` Mitte X/Z und tiefstes Y. Dorthin das gebackene Teil setzen, dann ist es deckungsgleich.
-3. `addScene('…')` (Kopie, das Original bleibt), gebackenes Teil einsetzen, Live-Tuch unsichtbar schalten.
+2. Bake setzt das gebackene Teil selbst deckungsgleich ein.
+3. `addScene('…')` (Kopie, das Original bleibt).
 4. Je Motiv: `setAssetScreenImage`, `setKindParams('fabricCloth', id, { borderColor })`, `exportViewportImage()`.
    Randfarbe = häufigste Farbe der äußeren 1,5 %; bei bunten Rändern das Bild ansehen und selbst wählen.
 5. In einen Ordner speichern: kurzlebiger Empfänger auf 127.0.0.1 (nur Origin `localhost:4040`), Export-Blob
    per POST schicken, Empfänger danach beenden. Ausgabe: `public/jobs/<job>-3d/`.
+
+## 10. Serie „von oben“: jedes Motiv mit eigenem Faltenwurf
+Ergebnis vom 2026-12-10: `public/jobs/silk-webshop-images-top/`.
+- Szene nur mit dem Tuch: 0 Pins, Höhe 0,03 m, je Bild leicht um Y gedreht, Bending 0,6, weißer Papierboden,
+  Ansicht Top, Ziel (0,0,0), Abstand 1,34–1,5, Export 1:1.
+- Material „Silk Medium“: Kopie von `material-silk` mit roughness 0,36 / metalness 0,82.
+- Falten: Start, nach 2,5 s Freeze, dann 8–11 Züge über `fabricClothSimulation`
+  (`beginGrab` Radius 0,02 → `moveGrab` 4–11 cm zur Mitte, 1–3 cm hoch → 25× `stepGrab` → `releaseGrab`
+  → 62× `stepGrab`), Zufall mit festem Seed je Motiv, danach Bake und Export.
+- **Je Aufruf ein Bild.** Das Browser-Skript bricht nach 45 s ab, läuft in der Seite aber weiter; ein zweiter
+  Aufruf überlappt und verdirbt beide.
+- Jedes Bild ansehen: Ecken im Rahmen, Motivmitte nicht von einer Falte verdeckt.
+
+## 11. Projekt sichern
+Settings → Export project… / Import project… (`.mockup.json` mit Szenen, Bibliotheken, Bildern, Gebackenem).
+Am 2026-12-10 war der Speicher des eingebauten Browsers einmal komplett leer (Ursache unbekannt): nach
+größeren Arbeiten exportieren. Kopie: `public/jobs/silk-projekt.mockup.json` (nicht im Git).
