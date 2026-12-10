@@ -18,14 +18,15 @@ export const BUILTIN_ARRANGEMENT_DEFAULT_ID = BUILTIN_ARRANGEMENT_CLOTHING_ID;
 /** Edge length of the square silk scarf in the clothing arrangement. */
 const CLOTHING_CLOTH_WIDTH_M = 0.9;
 
-/** Block on ground + silk fabric cloth elevated for physics/cloth staging. */
+/** Sphere on ground + silk fabric cloth, back right corner pinned, elevated for physics/cloth staging. */
 const CLOTHING_ASSETS: readonly ArrangementSpawn[] = [
-  { assetKind: 'block', position: { x: 0, z: 0 }, blockParams: { cornerRadiusMm: 50 } },
+  { assetKind: 'sphere', position: { x: 0, z: 0 } },
   {
     assetKind: 'fabric-cloth',
     position: { x: 0, z: 0 },
     positionY: 0.5,
     sizeScale: CLOTHING_CLOTH_WIDTH_M / FABRIC_CLOTH_REF_WIDTH_M,
+    pinnedCornersCount: 1,
     materialSlot: 'fabricClothMaterialId',
     materialId: 'material-silk',
   },
@@ -105,7 +106,7 @@ export const ARRANGEMENT_PRESETS: readonly ArrangementPreset[] = [
     id: BUILTIN_ARRANGEMENT_CLOTHING_ID,
     name: 'Clothing',
     source: 'builtin',
-    description: 'Block with a silk cloth above it for cloth physics',
+    description: 'Sphere with a silk cloth above it, one corner pinned',
     content: { kind: 'spawn', assets: CLOTHING_ASSETS },
   },
   {

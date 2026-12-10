@@ -19,6 +19,8 @@ export interface ArrangementSpawn {
   screenImageId?: string;
   /** Uniform size factor on the kind reference size (e.g. `fabric-cloth`). */
   sizeScale?: number;
+  /** Corners held at their start position (`fabric-cloth`): 1 = back right, 2 = back edge. */
+  pinnedCornersCount?: number;
   materialSlot?: MaterialEntitySlot;
   materialId?: string;
   /** Overrides for the block kind defaults (`block`). */

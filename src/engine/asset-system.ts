@@ -75,6 +75,8 @@ import type {
 import {
   cloneFabricClothParams,
   defaultFabricClothParams,
+  defaultFabricClothSimParams,
+  FABRIC_CLOTH_REF_WIDTH_M,
   fabricClothFootprintFromSizes,
   isFabricClothAssetKind,
   isFabricClothBakedAssetKind,
@@ -455,6 +457,16 @@ export class AssetSystem {
     if (entry.sizeScale !== undefined) {
       this.registry.setSizeScale(entityId, entry.sizeScale);
       needsRebuild = true;
+    }
+    if (isFabricClothAssetKind(entry.assetKind)) {
+      // Pin anchors follow the final size, not the spawn size.
+      const edgeM = FABRIC_CLOTH_REF_WIDTH_M * (entry.sizeScale ?? 1);
+      this.registry.setKindParams('fabricCloth', entityId, {
+        sim: {
+          ...defaultFabricClothSimParams({ widthM: edgeM, heightM: edgeM }),
+          pinnedCornersCount: entry.pinnedCornersCount ?? 0,
+        },
+      });
     }
     if (entry.physicsBodyMode) {
       this.registry.setPhysicsBodyMode(entityId, entry.physicsBodyMode);

@@ -109,7 +109,10 @@ function applyPinnedSelection(
 
 function cornerIndexMapForGrid(grid: FabricClothMeshGridInfo): number[] {
   const { segX, nx, ny } = grid;
-  return [0, segX, (ny - 1) * nx, (ny - 1) * nx + segX];
+  // Same order as `pinCorners`: back right, back left, front left, front right.
+  // The last grid row (+Y on the plane) lies at the back (world −Z).
+  const back = (ny - 1) * nx;
+  return [back + segX, back, 0, segX];
 }
 
 export function createFabricClothVerletBinding(

@@ -134,8 +134,8 @@ export function defaultFabricClothSimParams(
   const halfW = widthM * 0.5;
   const halfH = heightM * 0.5;
   const pinCorners: [FabricClothVec3, FabricClothVec3, FabricClothVec3, FabricClothVec3] = [
-    { x: -halfW, y: pinY, z: -halfH },
     { x: halfW, y: pinY, z: -halfH },
+    { x: -halfW, y: pinY, z: -halfH },
     { x: -halfW, y: pinY, z: halfH },
     { x: halfW, y: pinY, z: halfH },
   ];

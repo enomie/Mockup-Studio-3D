@@ -1686,3 +1686,9 @@ The first `silk-fine` shader (30 threads x tileScale 20, strict over/under) look
 
 - **Entscheidung:** `applyShadowMapQuality` setzt nur `shadow.mapSize`; Three.js (`ShadowNode.renderShadow`) passt das Render-Target selbst an. Das frühere `shadow.map.dispose()` ließ den ersten Bildexport nach dem Laden mit grauer Fläche statt Schatten rendern.
 - **Verworfen:** Vorlauf-Frame vor dem Erfassen (nicht nötig, kostet einen 8k-Renderdurchlauf).
+
+## 2026-12 – Reihenfolge der Tuch-Pins
+
+- **Entscheidung:** Ecke 1–4 = hinten rechts, hinten links, vorne links, vorne rechts, gleich in `pinCorners` und `cornerIndexMap`. Damit hält „1 corner“ die rechte hintere Ecke und „2 corners“ die Hinterkante. Vorher passten Anker und Gitterecken nicht zusammen (vorne/hinten vertauscht).
+- **Default-Szene:** Kugel statt Würfel, eine Ecke an der Startposition gepinnt. Arrangements berechnen die Pin-Anker aus der endgültigen Tuchgröße.
+- **Offen:** Beim nachträglichen Ändern der Tuchgröße im Panel wandern die Anker nicht mit.
