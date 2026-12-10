@@ -22,6 +22,7 @@ import {
   readProjectRecord,
   writeProject,
 } from './project-db';
+import { describeSaveError } from './save-error';
 import {
   captureProjectSnapshot,
   mergeLibrary,
@@ -122,10 +123,21 @@ async function saveNow(): Promise<void> {
   for (const id of deleteImageIds) {storedImageIds.delete(id);}
 }
 
+/** Publishes the save outcome; emits only on a change, so a failing save cannot retrigger itself. */
+function setSaveError(message: string | null): void {
+  if (store.state.saveError === message) {return;}
+  store.setAppState({ ...store.state, saveError: message });
+  store.emit();
+}
+
 function queueSave(): void {
   saveChain = saveChain
     .then(saveNow)
-    .catch((error: unknown) => { console.warn('Could not save the project.', error); });
+    .then(() => { setSaveError(null); })
+    .catch((error: unknown) => {
+      console.warn('Could not save the project.', error);
+      setSaveError(describeSaveError(error));
+    });
 }
 
 function scheduleSave(): void {

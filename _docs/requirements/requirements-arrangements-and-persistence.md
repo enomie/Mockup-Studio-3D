@@ -27,6 +27,8 @@ Code: `src/scene/arrangement-types.ts`, `src/ui/store/app-store-arrangements.ts`
 - Laden: in `main.tsx` **vor** dem ersten Render. Built-ins kommen immer aus dem Code, neue Built-ins erscheinen also auch bei alten Speicherständen. Die aktive Scene wird nach dem Engine-Start ohne Undo-Schritt eingesetzt (`SceneApi.restoreSession`).
 - Falsche `schemaVersion` oder kaputte Daten → werden ignoriert, die App startet mit Defaults. Der nächste Autosave überschreibt den Datensatz.
 
+- **Speicherfehler** (z. B. `QuotaExceededError`, Speicher voll): `AppState.saveError` bekommt eine lesbare Meldung (`describeSaveError`), die Status-Bar zeigt sie in Rot. Der nächste erfolgreiche Save löscht sie. Der Fehler wird nur bei Änderung gesetzt, damit ein fehlschlagender Save sich nicht selbst neu auslöst.
+
 Code: `src/ui/persistence/*`.
 
 ## Projektdatei (Export / Import)
@@ -44,7 +46,6 @@ Code: `src/ui/persistence/bundle/*`, `exportProjectFile` / `importProjectFile` i
 
 ## Offen
 
-- **Speicher voll** (`QuotaExceededError`): wird bisher nur in der Konsole gemeldet. Ziel: sichtbare UI-Warnung.
 - **Schema-Wechsel:** Bei neuer `schemaVersion` wird der Speicherstand verworfen. Sobald echte Nutzerdaten existieren → Migration (`migrateProjectV1toV2`).
 - **Kamera nur gedreht:** Orbit erreicht den Store nicht immer und wird dann erst bei `pagehide` gespeichert.
 - **Scenes** (Arrangement + Environment + Light rig + Kamera) bauen auf diesen Typen auf → [`requirements-scenes.md`](./requirements-scenes.md).

@@ -158,6 +158,8 @@ export interface AppState {
   exportSize: ExportSizeSettings;
   /** Live canvas size in device pixels (drives the `viewport` export preset). */
   viewportPixelSize: { width: number; height: number };
+  /** Readable reason why the project could not be saved to the browser; null while saving works. */
+  saveError: string | null;
   viewportHelpers: ViewportHelpersState;
   physics: PhysicsSettings;
 }
@@ -245,6 +247,7 @@ export let state: AppState = {
   exportGroundSurface: 'viewport',
   exportSize: defaultExportSizeSettings(),
   viewportPixelSize: { width: 0, height: 0 },
+  saveError: null,
   viewportHelpers: { ...viewportHelpers },
   physics: defaultPhysicsSettings(),
 };

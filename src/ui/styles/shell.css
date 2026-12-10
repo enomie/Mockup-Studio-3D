@@ -441,6 +441,10 @@
   color: var(--color-border-strong);
 }
 
+.status-bar__error {
+  color: var(--color-danger);
+}
+
 .status-bar__spacer {
   flex: 1;
 }
