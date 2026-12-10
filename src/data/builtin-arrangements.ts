@@ -27,6 +27,7 @@ const CLOTHING_ASSETS: readonly ArrangementSpawn[] = [
     positionY: 0.5,
     sizeScale: CLOTHING_CLOTH_WIDTH_M / FABRIC_CLOTH_REF_WIDTH_M,
     pinnedCornersCount: 1,
+    borderWidthM: 0.003,
     materialSlot: 'fabricClothMaterialId',
     materialId: 'material-silk',
   },

@@ -21,6 +21,8 @@ export interface ArrangementSpawn {
   sizeScale?: number;
   /** Corners held at their start position (`fabric-cloth`): 1 = back right, 2 = back edge. */
   pinnedCornersCount?: number;
+  /** Enables the inset border with this width in meters (`fabric-cloth`). */
+  borderWidthM?: number;
   materialSlot?: MaterialEntitySlot;
   materialId?: string;
   /** Overrides for the block kind defaults (`block`). */

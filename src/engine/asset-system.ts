@@ -466,7 +466,11 @@ export class AssetSystem {
           ...defaultFabricClothSimParams({ widthM: edgeM, heightM: edgeM }),
           pinnedCornersCount: entry.pinnedCornersCount ?? 0,
         },
+        ...(entry.borderWidthM === undefined
+          ? {}
+          : { borderEnabled: true, borderWidthM: entry.borderWidthM }),
       });
+      needsRebuild = true;
     }
     if (entry.physicsBodyMode) {
       this.registry.setPhysicsBodyMode(entityId, entry.physicsBodyMode);
