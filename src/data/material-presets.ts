@@ -40,7 +40,7 @@ export const MATERIAL_PRESETS: MaterialPreset[] = [
     source: 'builtin',
     kind: 'textured',
     proceduralProfile: 'paper-grain',
-    color: { r: 0.96, g: 0.95, b: 0.92 },
+    color: { r: 0.96, g: 0.955, b: 0.94 },
     roughness: 0.92,
     metalness: 0,
     normalScale: 0.85,

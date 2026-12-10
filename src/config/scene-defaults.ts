@@ -58,7 +58,7 @@ export type ViewportHelpersDefaults = ViewportHelpersState;
 const SKY_HORIZON_NEUTRAL = parseHexColorRequired('#D8DCE0');
 const SKY_ZENITH_NEUTRAL = parseHexColorRequired('#A8B0B8');
 const AMBIENT_COLOR = parseHexColorRequired('#FFF9F5');
-const KEY_COLOR = parseHexColorRequired('#FFF5EB');
+const KEY_COLOR = parseHexColorRequired('#FFFAF5');
 const FILL_COLOR = parseHexColorRequired('#F0F4FA');
 
 /** Single source of truth for panel + engine initial scene values. */

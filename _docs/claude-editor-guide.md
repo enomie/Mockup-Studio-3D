@@ -89,6 +89,10 @@ const p = m.MATERIAL_PRESETS.find((x) => x.id === 'material-silk');
 // updateMaterial merges: fields the preset no longer has must be cleared explicitly.
 s.updateMaterial(p.id, { ...p, sheen: undefined, sheenRoughness: undefined, clearcoat: undefined, clearcoatRoughness: undefined });
 ```
+Nach Hot-Reloads trifft `import('/src/…')` ohne Zeitstempel eine Kopie, nicht die laufende App: die URL mit
+`?t=…` aus `performance.getEntriesByType('resource')` nehmen und das Ergebnis in IndexedDB prüfen.
+Dasselbe gilt für Licht (`patchLighting` in `app-store-internals.ts`).
+
 Das ändert die Daten des Users: nur tun, wenn die Kopie keine eigenen Anpassungen enthält.
 
 ## 7. Helfer für den Browser (nur zum Bedienen und Prüfen)
