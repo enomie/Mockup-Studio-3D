@@ -17,6 +17,8 @@ export interface ArrangementSpawn {
   /** Euler rotation in degrees (missing axes stay 0). */
   rotationDeg?: { x?: number; y?: number; z?: number };
   screenImageId?: string;
+  /** Uniform size factor on the kind reference size (e.g. `fabric-cloth`). */
+  sizeScale?: number;
   materialSlot?: MaterialEntitySlot;
   materialId?: string;
   /** Overrides for the block kind defaults (`block`). */

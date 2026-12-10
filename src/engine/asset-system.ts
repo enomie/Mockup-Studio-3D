@@ -452,6 +452,10 @@ export class AssetSystem {
       this.registry.setKindParams('cylinder', entityId, entry.cylinderParams);
       needsRebuild = true;
     }
+    if (entry.sizeScale !== undefined) {
+      this.registry.setSizeScale(entityId, entry.sizeScale);
+      needsRebuild = true;
+    }
     if (entry.physicsBodyMode) {
       this.registry.setPhysicsBodyMode(entityId, entry.physicsBodyMode);
     }

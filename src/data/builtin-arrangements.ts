@@ -3,6 +3,7 @@ import {
   type ArrangementPreset,
   type ArrangementSpawn,
 } from '@/scene/arrangement-types';
+import { FABRIC_CLOTH_REF_WIDTH_M } from '@/scene/asset-fabric-cloth';
 import { wheelCarDimensionsM } from '@/scene/asset-wheel-car';
 import { MATERIAL_ALUMINUM_BRUSHED_ID } from '@/scene/material-ids';
 
@@ -14,13 +15,17 @@ const BUILTIN_ARRANGEMENT_CAR_ID = 'builtin-arrangement-car';
 /** Arrangement the app starts with. */
 export const BUILTIN_ARRANGEMENT_DEFAULT_ID = BUILTIN_ARRANGEMENT_CLOTHING_ID;
 
+/** Edge length of the square silk scarf in the clothing arrangement. */
+const CLOTHING_CLOTH_WIDTH_M = 0.9;
+
 /** Block on ground + silk fabric cloth elevated for physics/cloth staging. */
 const CLOTHING_ASSETS: readonly ArrangementSpawn[] = [
-  { assetKind: 'block', position: { x: 0, z: 0 } },
+  { assetKind: 'block', position: { x: 0, z: 0 }, blockParams: { cornerRadiusMm: 50 } },
   {
     assetKind: 'fabric-cloth',
     position: { x: 0, z: 0 },
     positionY: 0.5,
+    sizeScale: CLOTHING_CLOTH_WIDTH_M / FABRIC_CLOTH_REF_WIDTH_M,
     materialSlot: 'fabricClothMaterialId',
     materialId: 'material-silk',
   },
