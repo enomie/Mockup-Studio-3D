@@ -20,13 +20,16 @@ export function undoClothGrab(): boolean {
   return store.sceneApi?.undoClothGrab() ?? false;
 }
 
-/** Asks before a physics action throws away hand-shaped folds; leaves the grab tool. */
+/**
+ * A physics action that would throw away hand-shaped folds needs a second press
+ * (no browser dialog: embedded browsers may dismiss it silently). Leaves the grab tool.
+ */
 function releaseClothGrab(): boolean {
-  if (
-    store.sceneApi?.hasFrozenCloth() &&
-    store.sceneApi.hasClothGrabEdits() &&
-    !window.confirm('Discard the folds you shaped by hand? Bake first to keep them.')
-  ) {
+  const unsaved = Boolean(store.sceneApi?.hasFrozenCloth() && store.sceneApi.hasClothGrabEdits());
+  const confirmed = store.state.discardFoldsArmed;
+  store.setAppState({ ...store.state, discardFoldsArmed: unsaved && !confirmed });
+  if (unsaved && !confirmed) {
+    store.emit();
     return false;
   }
   if (store.state.mode === 'grab') {setMode('select');}

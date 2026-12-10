@@ -87,6 +87,8 @@ export interface AppState {
   webgpuAvailable: boolean;
   mode: AppMode;
   clothGrab: ClothGrabSettings;
+  /** True after a first press that would discard hand-shaped folds. */
+  discardFoldsArmed: boolean;
   lighting: LightingSettings;
   skyEnabled: boolean;
   skyHorizonColor: Rgb;
@@ -186,6 +188,7 @@ export let state: AppState = {
   webgpuAvailable: false,
   mode: 'select',
   clothGrab: { ...DEFAULT_CLOTH_GRAB_SETTINGS },
+  discardFoldsArmed: false,
   lighting: cloneLightingSettings(lighting),
   skyEnabled: environment.skyEnabled,
   skyHorizonColor: { ...environment.skyHorizonColor },

@@ -22,6 +22,7 @@ export function PhysicsSubPanel() {
   const worldPhysicsPhase = useAppStore((s) => s.physics.worldPhysicsPhase);
   const worldPhysicsHasSnapshot = useAppStore((s) => s.physics.worldPhysicsHasSnapshot);
   useAppStore((s) => s.selectedEntityId);
+  const discardFoldsArmed = useAppStore((s) => s.discardFoldsArmed);
   const canStopRigidTest = rigidTestPhase === 'running';
   const canTogglePause =
     worldPhysicsPhase === 'simulating' || worldPhysicsPhase === 'paused';
@@ -85,6 +86,11 @@ export function PhysicsSubPanel() {
               Reset
             </button>
           </div>
+          {discardFoldsArmed ? (
+            <p className="panel-hint" role="alert">
+              Folds shaped by hand will be lost. Press the same button again to continue, or Bake first.
+            </p>
+          ) : null}
           {lastBakeHint ? (
             <p className="panel-hint">{lastBakeHint}</p>
           ) : null}
