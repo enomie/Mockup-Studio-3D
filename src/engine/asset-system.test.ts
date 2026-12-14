@@ -85,3 +85,17 @@ describe('AssetSystem.setAssetImage', () => {
     expect(footY()).toBeCloseTo(before);
   });
 });
+
+describe('AssetSystem.setKindParams', () => {
+  it('keeps the foot of a floater frame on the ground when the moulding grows', () => {
+    const registry = new EntityRegistry();
+    const assets = new AssetSystem(new Scene(), registry, new ImageTextureLoader());
+    registry.addEntity('e1', 'picture-floater', new Group(), defaultTransform());
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    void assets.setKindParams('floaterPicture', 'e1', { frameWidthM: 0.03 });
+
+    // Default border is 18 mm, the new one 38 mm: the center moves up by the difference.
+    expect(registry.getRuntime('e1')?.entity.transform.position.y).toBeCloseTo(0.02);
+  });
+});

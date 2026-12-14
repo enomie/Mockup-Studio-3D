@@ -664,7 +664,9 @@ export class AssetSystem {
     const runtime = this.registry.getRuntime(entityId);
     if (!runtime || !kindAcceptsParamFamily(runtime.entity.assetKind, family)) {return;}
 
+    const footY = footWorldY(runtime.entity, this.imageResolver);
     this.registry.setKindParams(family, entityId, partial);
+    syncEntityYForFoot(this.rebuildCtx, entityId, footY);
     await rebuildEntity(this.rebuildCtx, entityId);
   }
 
