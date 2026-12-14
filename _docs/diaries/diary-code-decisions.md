@@ -1723,3 +1723,10 @@ The first `silk-fine` shader (30 threads x tileScale 20, strict over/under) look
 `picture-floater` ist ein eigener Kind statt einer Option am `picture`: Aufbau (Fuge, Fugenboden, Leinwandkörper,
 kein Glas) und Panel unterscheiden sich. Maße aus einem Foto geschätzt, Leiste 10 mm auf Wunsch des Users, Leistenbreite
 und Fuge einstellbar. Scharfe Leinwandkanten, weil die Bildfläche eine ebene Plane ist.
+
+## 2026-12-14 — Umbauten fassen die Transformation nicht an
+
+`rebuildEntity` stellte nach dem Laden der Textur die vorher gemerkte Höhe wieder her. Dadurch sank
+gebackenes Tuch beim Bake auf y = 0. Die Umbauten ersetzen nur Meshes; wer die Maße ändert, setzt die
+Höhe jetzt selbst mit `syncEntityYForFoot`, noch vor dem ersten `await`. Verworfen: Höhe nur in
+`placeBakedCloth` nachsetzen (derselbe Fehler bei jeder Verschiebung während eines Umbaus).

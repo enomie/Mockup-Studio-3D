@@ -1,6 +1,7 @@
 import { Group, Scene } from 'three/webgpu';
 import { describe, expect, it, vi } from 'vitest';
 import { defaultTransform } from '@/scene/entity-types';
+import { assetFootprintHeight, computeEntityFaceSize } from '@/scene/asset-sizing';
 import { AssetSystem } from './asset-system';
 import { EntityRegistry } from './entity-registry';
 import { ImageTextureLoader } from './image-texture-loader';
@@ -47,5 +48,40 @@ describe('AssetSystem param setters patch the registry synchronously', () => {
     void assets.setBookSpineImageId('e1', 'img-1');
     expect(listener).toHaveBeenCalled();
     expect(registry.getRuntime('e1')?.entity.bookSpineImageId).toBe('img-1');
+  });
+});
+
+describe('AssetSystem rebuilds', () => {
+  it('keeps a height set while a rebuild is still running', async () => {
+    const registry = new EntityRegistry();
+    const assets = new AssetSystem(new Scene(), registry, new ImageTextureLoader());
+    registry.addEntity('e1', 'fabric-cloth-baked', new Group(), defaultTransform());
+
+    const rebuild = assets.rebuildEntity('e1');
+    registry.updateTransform('e1', { position: { x: 0, y: 0.005, z: 0 } });
+    await rebuild;
+
+    expect(registry.getRuntime('e1')?.entity.transform.position.y).toBe(0.005);
+  });
+});
+
+describe('AssetSystem.setAssetImage', () => {
+  it.each(['picture', 'picture-floater'] as const)('keeps the foot of %s on the ground', (kind) => {
+    const registry = new EntityRegistry();
+    const assets = new AssetSystem(new Scene(), registry, new ImageTextureLoader());
+    assets.setImageResolver((id) => ({ id, width: 100, height: id === 'tall' ? 200 : 100 }) as never);
+    registry.addEntity('e1', kind, new Group(), defaultTransform());
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const footY = () => {
+      const entity = registry.getRuntime('e1')!.entity;
+      const face = computeEntityFaceSize(entity, (id) => ({ width: 100, height: id === 'tall' ? 200 : 100 }) as never);
+      return entity.transform.position.y - assetFootprintHeight(kind, face, 1, entity) / 2;
+    };
+    const before = footY();
+    void assets.setAssetImage('e1', 'tall');
+    void assets.setAssetImage('e1', 'square');
+
+    expect(footY()).toBeCloseTo(before);
   });
 });

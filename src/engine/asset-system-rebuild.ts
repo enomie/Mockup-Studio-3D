@@ -53,7 +53,6 @@ import {
 } from '@/scene/asset-wall';
 import {
   computeEntityFaceSize,
-  footWorldY,
   transformYForFootWorldY,
 } from '@/scene/asset-sizing';
 import {
@@ -189,10 +188,11 @@ async function rebuildEntityNow(ctx: AssetRebuildContext, entityId: string): Pro
   const runtime = ctx.registry.getRuntime(entityId);
   if (!runtime) {return;}
 
-  const footY = footWorldY(runtime.entity, ctx.imageResolver);
+  // Rebuilders only replace meshes. The transform must stay untouched here: it may be
+  // changed while textures load. Callers that change the footprint seat the entity
+  // with syncEntityYForFoot themselves.
   try {
     await REBUILDERS[runtime.entity.assetKind](ctx, runtime.object as Group, runtime.entity);
-    syncEntityYForFoot(ctx, entityId, footY);
   } finally {
     ctx.viewportInvalidation?.invalidate();
   }

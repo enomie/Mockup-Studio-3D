@@ -548,12 +548,15 @@ export class AssetSystem {
       const updated = this.registry.getRuntime(entityId);
       if (!updated?.entity.faces || updated.entity.depth === undefined) {return;}
 
-      await rebuildFacetedAsset(this.rebuildCtx, root, updated.entity);
       syncEntityYForFoot(this.rebuildCtx, entityId, footY);
+      await rebuildFacetedAsset(this.rebuildCtx, root, updated.entity);
       return;
     }
 
+    // The image changes the face height: keep the foot where it was, not the center.
+    const footY = footWorldY(runtime.entity, this.imageResolver);
     this.registry.setScreenImageId(entityId, imageId);
+    syncEntityYForFoot(this.rebuildCtx, entityId, footY);
 
     if (isWallAssetKind(assetKind) && imageId) {
       const meta = this.imageResolver?.(imageId);
@@ -592,12 +595,12 @@ export class AssetSystem {
     const updated = this.registry.getRuntime(entityId);
     if (!updated?.entity.faces || updated.entity.depth === undefined) {return;}
 
+    syncEntityYForFoot(this.rebuildCtx, entityId, footY);
     await rebuildFacetedAsset(
       this.rebuildCtx,
       runtime.object as Group,
       updated.entity,
     );
-    syncEntityYForFoot(this.rebuildCtx, entityId, footY);
   }
 
   async setAssetDepth(entityId: string, depth: number): Promise<void> {
@@ -616,12 +619,12 @@ export class AssetSystem {
     const updated = this.registry.getRuntime(entityId);
     if (!updated?.entity.faces || updated.entity.depth === undefined) {return;}
 
+    syncEntityYForFoot(this.rebuildCtx, entityId, footY);
     await rebuildFacetedAsset(
       this.rebuildCtx,
       runtime.object as Group,
       updated.entity,
     );
-    syncEntityYForFoot(this.rebuildCtx, entityId, footY);
   }
 
   async setAssetSizeScale(entityId: string, sizeScale: number): Promise<void> {
@@ -684,12 +687,12 @@ export class AssetSystem {
     const updated = this.registry.getRuntime(entityId);
     if (!updated?.entity.faces || updated.entity.depth === undefined) {return;}
 
+    syncEntityYForFoot(this.rebuildCtx, entityId, footY);
     await rebuildFacetedAsset(
       this.rebuildCtx,
       runtime.object as Group,
       updated.entity,
     );
-    syncEntityYForFoot(this.rebuildCtx, entityId, footY);
   }
 
   async setWallpaperPattern(
