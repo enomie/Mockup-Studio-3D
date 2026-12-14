@@ -1,9 +1,13 @@
 import { markEditorHelper } from './export-hide-helpers';
 import {
+  CircleGeometry,
+  DoubleSide,
   Mesh,
+  MeshBasicNodeMaterial,
   MeshStandardMaterial,
   SphereGeometry,
   type Object3D,
+  type Quaternion,
   type Scene,
 } from 'three/webgpu';
 import { vec3Get, vec3Set } from '@/physics/cloth/float-buffer';
@@ -16,6 +20,8 @@ const ACTIVE_PIN_COLOR = 0xf59e0b;
 
 export class FabricClothPinSet {
   readonly pinAnchors: Mesh[] = [];
+  /** Flat disc per pin that shows size and orientation of its clamp. */
+  private readonly clamps: Mesh<CircleGeometry, MeshBasicNodeMaterial>[] = [];
 
   constructor(
     private readonly scene: Scene,
@@ -34,6 +40,22 @@ export class FabricClothPinSet {
       pinMesh.userData.fabricClothEntityId = entityId;
       pinMesh.userData.cornerIndex = c;
       markEditorHelper(pinMesh);
+      const clamp = new Mesh(
+        new CircleGeometry(1, 48).rotateX(-Math.PI / 2),
+        new MeshBasicNodeMaterial({
+          color: PIN_COLOR,
+          side: DoubleSide,
+          transparent: true,
+          opacity: 0.3,
+          depthTest: false,
+          depthWrite: false,
+          toneMapped: false,
+        }),
+      );
+      clamp.visible = false;
+      markEditorHelper(clamp);
+      pinMesh.add(clamp);
+      this.clamps.push(clamp);
       this.scene.add(pinMesh);
       this.pinAnchors.push(pinMesh);
     }
@@ -75,11 +97,19 @@ export class FabricClothPinSet {
     }
   }
 
+  /** Shows the clamp disc (hidden for a needle) and turns the marker with it. */
+  setClamp(cornerIndex: number, radiusM: number, quaternion: Quaternion): void {
+    this.pinAnchors[cornerIndex].quaternion.copy(quaternion);
+    const clamp = this.clamps[cornerIndex];
+    clamp.visible = radiusM > 0;
+    clamp.scale.setScalar(Math.max(radiusM, PIN_RADIUS_M));
+  }
+
   setActivePin(cornerIndex: number | null): void {
     this.pinAnchors.forEach((pin, corner) => {
-      (pin.material as MeshStandardMaterial).color.setHex(
-        corner === cornerIndex ? ACTIVE_PIN_COLOR : PIN_COLOR,
-      );
+      const color = corner === cornerIndex ? ACTIVE_PIN_COLOR : PIN_COLOR;
+      (pin.material as MeshStandardMaterial).color.setHex(color);
+      this.clamps[corner].material.color.setHex(color);
     });
   }
 
@@ -104,6 +134,11 @@ export class FabricClothPinSet {
       this.scene.remove(pin);
       (pin.material as MeshStandardMaterial).dispose();
     }
+    for (const clamp of this.clamps) {
+      clamp.geometry.dispose();
+      clamp.material.dispose();
+    }
+    this.clamps.length = 0;
     const first = this.pinAnchors[0];
     first.geometry.dispose();
     this.pinAnchors.length = 0;

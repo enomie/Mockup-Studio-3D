@@ -17,7 +17,6 @@ import { simulateVerletStep } from '@/physics/cloth/verlet';
 import { verletParamsFromFabricCloth } from '@/physics/cloth/verlet-params';
 import { defaultBlockParams } from '@/scene/asset-block';
 import { blockColliderShapeFromParams } from '@/physics/block-collider-shape';
-import { defaultFabricClothSimParams } from '@/scene/asset-fabric-cloth';
 import { defaultSphereParams } from '@/scene/asset-sphere';
 import { sphereColliderShapeFromParams } from '@/physics/sphere-collider-shape';
 
@@ -109,10 +108,8 @@ function runClothDrop(snapshot: SceneColliderSnapshot): VerletState {
   const physics = fabricClothPhysicsParamsFromPresetKey('silk');
   const params = verletParamsFromFabricCloth({
     physics,
-    sim: defaultFabricClothSimParams(),
     sceneColliders: snapshot,
-    cornerIndexMap: [],
-    pinPositionsWorld: [],
+    pins: [],
   });
 
   for (let frame = 0; frame < SIM_FRAMES; frame++) {

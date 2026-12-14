@@ -270,6 +270,18 @@ function fabricClothFootprintForEntity(entity: AssetEntity): {
   return fabricClothFootprintFromSizes(face.width, face.height);
 }
 
+/** A stored cloth entity with every params field present (missing ones get defaults). */
+export function withCompleteFabricClothParams(entity: AssetEntity): AssetEntity {
+  if (!entity.fabricClothParams) {return entity;}
+  return {
+    ...entity,
+    fabricClothParams: migrateFabricClothParams(
+      entity.fabricClothParams,
+      fabricClothFootprintForEntity(entity),
+    ),
+  };
+}
+
 function mergeFabricClothParamsPatch(
   entity: AssetEntity,
   partial: Partial<FabricClothParams>,

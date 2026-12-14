@@ -1,6 +1,7 @@
 import {
   Euler,
   Matrix4,
+  Quaternion,
   Vector3,
   type BufferAttribute,
   type Mesh,
@@ -10,7 +11,7 @@ import { buildFabricClothGridConstraints } from '@/physics/cloth/grid-constraint
 import { vec3Get, vec3Set } from '@/physics/cloth/float-buffer';
 import type { SceneColliderSnapshot } from '@/physics/cloth/scene-colliders';
 import { updateClothPlaneVertices } from '@/physics/cloth/plane-vertices';
-import type { VerletParams, VerletState } from '@/physics/cloth/types';
+import type { PinTarget, VerletParams, VerletState } from '@/physics/cloth/types';
 import { maxVertexStepSq, simulateVerletStep } from '@/physics/cloth/verlet';
 import { verletParamsFromFabricCloth } from '@/physics/cloth/verlet-params';
 import {
@@ -20,6 +21,7 @@ import {
 import {
   defaultFabricClothParams,
   FABRIC_CLOTH_REST_PLANE_XY_ATTR,
+  type FabricClothPins,
   type FabricClothSimParams,
   type FabricClothVec3,
 } from '@/scene/asset-fabric-cloth';
@@ -96,16 +98,6 @@ function entityLocalToWorld(entityObject: Object3D, local: FabricClothVec3): Vec
   return _world.set(local.x, local.y, local.z).applyMatrix4(entityObject.matrixWorld);
 }
 
-function applyPinnedSelection(
-  pinnedFlags: Uint8Array,
-  pinnedCornersCount: number,
-  cornerIndexMap: readonly number[],
-): void {
-  pinnedFlags.fill(0);
-  for (let c = 0; c < pinnedCornersCount; c++) {
-    pinnedFlags[cornerIndexMap[c]] = 1;
-  }
-}
 
 function cornerIndexMapForGrid(grid: FabricClothMeshGridInfo): number[] {
   const { segX, nx, ny } = grid;
@@ -150,7 +142,9 @@ export function createFabricClothVerletBinding(
   const constraints = buildFabricClothGridConstraints(pos, segX, segY);
   const pinnedFlags = new Uint8Array(numVertices);
   const cornerIndexMap = cornerIndexMapForGrid(grid);
-  applyPinnedSelection(pinnedFlags, sim.pinnedCornersCount, cornerIndexMap);
+  for (let c = 0; c < sim.pinnedCornersCount; c++) {
+    pinnedFlags[cornerIndexMap[c]] = 1;
+  }
 
   const positionAttr = clothMesh.geometry.getAttribute('position') as BufferAttribute;
   const normalAttr = clothMesh.geometry.getAttribute('normal') as BufferAttribute;
@@ -202,8 +196,8 @@ function wakeSignatureOf(params: VerletParams): number {
   h = hashNumber(h, params.bendingStiffness);
   h = hashNumber(h, params.friction);
   h = hashNumber(h, params.solverIterations);
-  h = hashNumber(h, params.pinnedCornersCount);
-  for (const p of params.pinPositions) {
+  h = hashNumber(h, params.pins.length);
+  for (const p of params.pins) {
     h = hashNumber(hashNumber(hashNumber(h, p.x), p.y), p.z);
   }
   for (const c of params.sceneColliders.colliders) {
@@ -228,7 +222,7 @@ export function pinPositionsWorldFromEntity(
   const count = Math.min(4, Math.max(0, sim.pinnedCornersCount));
   const out: FabricClothVec3[] = [];
   for (let c = 0; c < count; c++) {
-    const local = sim.pinCorners[c];
+    const local = sim.pins[c].position;
     const w = entityLocalToWorld(entityRoot, local);
     out.push({ x: w.x, y: w.y, z: w.z });
   }
@@ -288,14 +282,10 @@ export function stepFabricClothVerletBinding(
 ): void {
   const fabricParams = entity.fabricClothParams ?? defaultFabricClothParams();
   const sim = fabricParams.sim;
-  applyPinnedSelection(binding.pinnedFlags, sim.pinnedCornersCount, binding.cornerIndexMap);
-
   const params = verletParamsFromFabricCloth({
     physics: fabricParams.physics,
-    sim,
     sceneColliders: snapshot,
-    cornerIndexMap: binding.cornerIndexMap,
-    pinPositionsWorld: pinPositionsWorldFromEntity(entityRoot, sim),
+    pins: clampTargets(binding, entityRoot, sim),
   });
 
   const signature = wakeSignatureOf(params);
@@ -362,21 +352,61 @@ function worldToEntityLocalPin(
   return { x: _pinWorld.x, y: _pinWorld.y, z: _pinWorld.z };
 }
 
-export function buildPinCornersEntityLocal(
+/** Entity-local pins with the positions of the world-space markers. */
+export function buildPinsEntityLocal(
   entityRoot: Object3D,
   worldPins: readonly FabricClothVec3[],
-  fallback: [FabricClothVec3, FabricClothVec3, FabricClothVec3, FabricClothVec3],
-): [FabricClothVec3, FabricClothVec3, FabricClothVec3, FabricClothVec3] {
-  const result: FabricClothVec3[] = [];
-  for (let c = 0; c < 4; c++) {
+  pins: FabricClothPins,
+): FabricClothPins {
+  return pins.map((pin, c) => {
     const p = c < worldPins.length ? worldPins[c] : undefined;
-    if (p === undefined) {
-      result.push({ ...fallback[c] });
-    } else {
-      result.push(worldToEntityLocalPin(entityRoot, p.x, p.y, p.z));
+    return p === undefined ? { ...pin } : { ...pin, position: worldToEntityLocalPin(entityRoot, p.x, p.y, p.z) };
+  }) as FabricClothPins;
+}
+
+/** World rotation of a pin's clamp. */
+export function pinWorldQuaternion(entityRoot: Object3D, rotation: FabricClothVec3): Quaternion {
+  return entityRoot.getWorldQuaternion(new Quaternion())
+    .multiply(new Quaternion().setFromEuler(new Euler(rotation.x, rotation.y, rotation.z)));
+}
+
+/**
+ * Every vertex held by the pins, with its wanted world position. A clamp holds the
+ * vertices within its radius on the flat cloth and keeps them flat, turned by the pin.
+ * Also writes the matching `pinnedFlags`.
+ */
+export function clampTargets(
+  binding: FabricClothVerletBinding,
+  entityRoot: Object3D,
+  sim: FabricClothSimParams,
+): PinTarget[] {
+  const { pinnedFlags, cornerIndexMap, originalLocal, clothMesh, numVertices } = binding;
+  const restPlane = clothMesh.geometry.getAttribute(FABRIC_CLOTH_REST_PLANE_XY_ATTR).array;
+  entityRoot.updateWorldMatrix(true, true);
+  const entityTurn = entityRoot.getWorldQuaternion(new Quaternion());
+  const anchors = pinPositionsWorldFromEntity(entityRoot, sim);
+  const flat = new Vector3();
+  const flatCorner = new Vector3();
+  const targets: PinTarget[] = [];
+  pinnedFlags.fill(0);
+  anchors.forEach((anchor, c) => {
+    const { radiusM, rotation } = sim.pins[c];
+    const corner = cornerIndexMap[c];
+    const turn = pinWorldQuaternion(entityRoot, rotation).multiply(entityTurn.clone().invert());
+    flatCorner.fromArray(originalLocal, corner * 3).applyMatrix4(clothMesh.matrixWorld);
+    for (let i = 0; i < numVertices; i++) {
+      const distance = Math.hypot(
+        restPlane[i * 2] - restPlane[corner * 2],
+        restPlane[i * 2 + 1] - restPlane[corner * 2 + 1],
+      );
+      if (i !== corner && distance > radiusM) {continue;}
+      flat.fromArray(originalLocal, i * 3).applyMatrix4(clothMesh.matrixWorld)
+        .sub(flatCorner).applyQuaternion(turn);
+      pinnedFlags[i] = 1;
+      targets.push({ vertex: i, x: anchor.x + flat.x, y: anchor.y + flat.y, z: anchor.z + flat.z });
     }
-  }
-  return result as [FabricClothVec3, FabricClothVec3, FabricClothVec3, FabricClothVec3];
+  });
+  return targets;
 }
 
 export function applyPinWorldPositionsToBinding(

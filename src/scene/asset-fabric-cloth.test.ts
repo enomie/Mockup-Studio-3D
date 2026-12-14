@@ -18,7 +18,7 @@ describe('asset-fabric-cloth', () => {
     expect(params.borderColor).toMatch(/^#/);
     expect(params.physics.activePreset).toBe('silk');
     expect(params.sim.pinnedCornersCount).toBe(0);
-    expect(params.sim.pinCorners).toHaveLength(4);
+    expect(params.sim.pins).toHaveLength(4);
   });
 
   it('merges border params', () => {
@@ -64,8 +64,8 @@ describe('asset-fabric-cloth', () => {
   it('clone deep-copies sim pins', () => {
     const base = defaultFabricClothParams({ widthM: 0.4, heightM: 0.2 });
     const copy = cloneFabricClothParams(base);
-    copy.sim.pinCorners[0].x = 999;
-    expect(base.sim.pinCorners[0].x).not.toBe(999);
+    copy.sim.pins[0].position.x = 999;
+    expect(base.sim.pins[0].position.x).not.toBe(999);
   });
 
   it('isFabricRuntimeTuningPatch allows physics and sim only', () => {

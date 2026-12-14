@@ -470,7 +470,7 @@ export class AssetSystem {
       // Pin anchors follow the final size, not the spawn size.
       const edgeM = FABRIC_CLOTH_REF_WIDTH_M * (entry.sizeScale ?? 1);
       const sim = defaultFabricClothSimParams({ widthM: edgeM, heightM: edgeM });
-      entry.pinAnchors?.forEach((anchor, corner) => { sim.pinCorners[corner] = { ...anchor }; });
+      entry.pinAnchors?.forEach((anchor, corner) => { sim.pins[corner].position = { ...anchor }; });
       this.registry.setKindParams('fabricCloth', entityId, {
         sim: { ...sim, pinnedCornersCount: entry.pinnedCornersCount ?? 0 },
         ...(entry.fabricPhysicsPreset === undefined

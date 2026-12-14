@@ -14,6 +14,19 @@ export interface FabricClothVec3 {
   z: number;
 }
 
+export const FABRIC_CLOTH_CLAMP_RADIUS_MAX_M = 0.05;
+
+export interface FabricClothPin {
+  /** Anchor in entity-local space (meters). */
+  position: FabricClothVec3;
+  /** Orientation of the clamped patch in entity-local space (radians, XYZ). */
+  rotation: FabricClothVec3;
+  /** Clamp size (m); 0 holds only the corner, like a needle. */
+  radiusM: number;
+}
+
+export type FabricClothPins = [FabricClothPin, FabricClothPin, FabricClothPin, FabricClothPin];
+
 interface FabricClothRestPoseParams {
   /** Local offset from entity origin (meters). */
   position: FabricClothVec3;
@@ -24,8 +37,8 @@ interface FabricClothRestPoseParams {
 export interface FabricClothSimParams {
   /** Active corner pins: 0–4 (Silk corner order: TL, TR, BL, BR in grid UV). */
   pinnedCornersCount: number;
-  /** Pin anchor positions in entity-local space (meters). */
-  pinCorners: [FabricClothVec3, FabricClothVec3, FabricClothVec3, FabricClothVec3];
+  /** One pin per corner, same order as the corner count. */
+  pins: FabricClothPins;
   restPose: FabricClothRestPoseParams;
 }
 
@@ -133,15 +146,20 @@ export function defaultFabricClothSimParams(
   const pinY = defaultPinLocalY(restPose);
   const halfW = widthM * 0.5;
   const halfH = heightM * 0.5;
-  const pinCorners: [FabricClothVec3, FabricClothVec3, FabricClothVec3, FabricClothVec3] = [
-    { x: halfW, y: pinY, z: -halfH },
-    { x: -halfW, y: pinY, z: -halfH },
-    { x: -halfW, y: pinY, z: halfH },
-    { x: halfW, y: pinY, z: halfH },
+  const needle = (x: number, z: number): FabricClothPin => ({
+    position: { x, y: pinY, z },
+    rotation: { ...ZERO_VEC },
+    radiusM: 0,
+  });
+  const pins: FabricClothPins = [
+    needle(halfW, -halfH),
+    needle(-halfW, -halfH),
+    needle(-halfW, halfH),
+    needle(halfW, halfH),
   ];
   return {
     pinnedCornersCount: 0,
-    pinCorners,
+    pins,
     restPose,
   };
 }
@@ -232,19 +250,23 @@ function readPhysics(raw: unknown): FabricClothPhysicsParams {
   };
 }
 
-function readPinCorners(
-  raw: unknown,
-  fallback: FabricClothSimParams['pinCorners'],
-): FabricClothSimParams['pinCorners'] {
-  if (!Array.isArray(raw) || raw.length < 4) {
-    return fallback.map((c) => ({ ...c })) as FabricClothSimParams['pinCorners'];
-  }
-  return [
-    readVec3(raw[0], fallback[0]),
-    readVec3(raw[1], fallback[1]),
-    readVec3(raw[2], fallback[2]),
-    readVec3(raw[3], fallback[3]),
-  ];
+function readPin(raw: unknown, fallback: FabricClothPin): FabricClothPin {
+  const pin = isPlainObject(raw) ? raw : {};
+  return {
+    position: readVec3(pin.position, fallback.position),
+    rotation: readVec3(pin.rotation, fallback.rotation),
+    radiusM: clampNumber(
+      typeof pin.radiusM === 'number' ? pin.radiusM : fallback.radiusM,
+      0,
+      FABRIC_CLOTH_CLAMP_RADIUS_MAX_M,
+      fallback.radiusM,
+    ),
+  };
+}
+
+function readPins(raw: unknown, fallback: FabricClothPins): FabricClothPins {
+  const list: unknown[] = Array.isArray(raw) ? raw : [];
+  return fallback.map((pin, i) => readPin(list[i], pin)) as FabricClothPins;
 }
 
 function readSim(raw: unknown, footprint?: FabricClothFootprintM): FabricClothSimParams {
@@ -271,7 +293,7 @@ function readSim(raw: unknown, footprint?: FabricClothFootprintM): FabricClothSi
 
   return {
     pinnedCornersCount,
-    pinCorners: readPinCorners(raw.pinCorners, base.pinCorners),
+    pins: readPins(raw.pins, base.pins),
     restPose,
   };
 }
@@ -357,9 +379,7 @@ function mergeSimPartial(
     position: clampVec3(partial.restPose?.position, base.restPose.position),
     rotation: clampVec3(partial.restPose?.rotation, base.restPose.rotation),
   };
-  const pinCorners = partial.pinCorners
-    ? readPinCorners(partial.pinCorners, base.pinCorners)
-    : base.pinCorners;
+  const pins = partial.pins ? readPins(partial.pins, base.pins) : base.pins;
   const pinnedCornersCount =
     partial.pinnedCornersCount !== undefined
       ? Math.round(
@@ -370,7 +390,7 @@ function mergeSimPartial(
   return readSim(
     {
       pinnedCornersCount,
-      pinCorners,
+      pins,
       restPose,
     },
     footprint,
@@ -412,7 +432,7 @@ export function cloneFabricClothParams(params: FabricClothParams): FabricClothPa
     physics: { ...migrated.physics },
     sim: {
       pinnedCornersCount: migrated.sim.pinnedCornersCount,
-      pinCorners: migrated.sim.pinCorners.map((c) => ({ ...c })) as FabricClothSimParams['pinCorners'],
+      pins: readPins(migrated.sim.pins, migrated.sim.pins),
       restPose: {
         position: { ...migrated.sim.restPose.position },
         rotation: { ...migrated.sim.restPose.rotation },

@@ -62,9 +62,7 @@ function paramsFor(
     ...physics,
     friction,
     sceneColliders: snapshot,
-    pinnedCornersCount: pin ? 1 : 0,
-    cornerIndexMap: [0],
-    pinPositions: pin ? [pin] : [],
+    pins: pin ? [{ vertex: 0, ...pin }] : [],
   };
 }
 
@@ -82,7 +80,7 @@ function centroidXZ(state: VerletState): [number, number] {
 function run(state: VerletState, params: VerletParams): { driftM: number; lastStepM: number } {
   let mid: [number, number] = [0, 0];
   for (let f = 0; f < FRAMES_20S; f++) {
-    if (state.pinnedFlags[0] === 0 && params.pinnedCornersCount > 0) {state.pinnedFlags[0] = 1;}
+    if (state.pinnedFlags[0] === 0 && params.pins.length > 0) {state.pinnedFlags[0] = 1;}
     simulateVerletStep(state, params);
     if (f === FRAMES_20S / 2) {mid = centroidXZ(state);}
   }

@@ -40,9 +40,7 @@ const params: VerletParams = {
   friction: 0.8,
   solverIterations: 5,
   sceneColliders: { colliders: [] },
-  pinnedCornersCount: 0,
-  cornerIndexMap: [],
-  pinPositions: [],
+  pins: [],
 };
 
 const heightAt = (cloth: ClothGrabTarget, i: number) => cloth.state.pos[i * 3 + 1];

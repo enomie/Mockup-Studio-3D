@@ -392,11 +392,10 @@ export class MockupEngine implements SceneApi {
       getCamera: () => cameras.camera,
       getPins: () => fabricClothSimulation.getPinPickables(),
       applyPinDrag: (entityId, cornerIndex, pin) => {
+        fabricClothSimulation.applyPinDrag(entityId, cornerIndex, pin);
         if (worldPhysics.getPhase() === 'paused') {
-          fabricClothSimulation.previewPinDragWhenPaused(entityId, cornerIndex, pin);
+          fabricClothSimulation.followPins(entityId);
           engine.clothGrab.run();
-        } else {
-          fabricClothSimulation.applyPinDrag(entityId, cornerIndex, pin);
         }
         engine.invalidateViewport();
       },
@@ -858,7 +857,7 @@ export class MockupEngine implements SceneApi {
           await this.assets.setPrintParams(entityId, partial);
           return;
         case 'fabricCloth':
-          await this.assets.setFabricClothParams(entityId, partial);
+          await this.setFabricClothParams(entityId, partial);
           return;
         default:
           await this.assets.setKindParams(family, entityId, partial);
@@ -1531,6 +1530,25 @@ export class MockupEngine implements SceneApi {
     void this.assets.rebuildEntity(entityId);
     this.invalidateViewport();
     this.emit();
+  }
+
+  /** A frozen cloth follows a changed clamp, and the gizmo follows its size. */
+  private async setFabricClothParams(
+    entityId: string,
+    partial: Partial<KindParamsByFamily['fabricCloth']>,
+  ): Promise<void> {
+    const clamps = (): string => JSON.stringify(
+      this.registry.getRuntime(entityId)?.entity.fabricClothParams?.sim.pins
+        .map((pin) => [pin.radiusM, pin.rotation]),
+    );
+    const before = clamps();
+    await this.assets.setFabricClothParams(entityId, partial);
+    if (clamps() === before) {return;}
+    this.gizmoInteraction.refresh();
+    if (this.worldPhysics.getPhase() === 'paused') {
+      this.fabricClothSimulation.followPins(entityId);
+      this.clothGrab.run();
+    }
   }
 
   private applyAssetMutation(

@@ -21,6 +21,13 @@ export interface VerletState {
   contactNormals: Float32Array;
 }
 
+export interface PinTarget {
+  vertex: number;
+  x: number;
+  y: number;
+  z: number;
+}
+
 export interface VerletParams {
   gravityMagnitude: number;
   damping: number;
@@ -28,7 +35,6 @@ export interface VerletParams {
   friction: number;
   solverIterations: number;
   sceneColliders: SceneColliderSnapshot;
-  pinnedCornersCount: number;
-  cornerIndexMap: readonly number[];
-  pinPositions: readonly { x: number; y: number; z: number }[];
+  /** Held vertices with their wanted world positions. */
+  pins: readonly PinTarget[];
 }

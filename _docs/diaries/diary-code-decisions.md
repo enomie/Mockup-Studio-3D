@@ -1738,3 +1738,11 @@ am Bildschirm (14 px, auch hinter Stoff; die Kugel ist nur 9 mm) und zieht ihn p
 erst beim Loslassen, damit sich der Gizmo nicht unter den laufenden Klick hängt. Im Freeze läuft nach dem
 Verschieben die Nachlauf-Simulation des Grab-Werkzeugs, sonst wird nur ein Vertex zur Spitze gezogen; das
 entspannt auch von Hand geformte Falten.
+
+## 2026-12-14 — Pins als drehbare Klammer
+
+Ein Pin an einem Punkt kann nicht gedreht werden. Deshalb hält eine Klammer (`radiusM` > 0) alle Gitterpunkte
+in diesem Radius flach, gedreht mit dem Pin. `sim.pinCorners` wurde zu `sim.pins`; alte Szenen verlieren
+ihre Pin-Positionen (keine Migration), bekommen beim Laden aber Standardwerte, sonst stürzt das Panel ab.
+Gehaltene Punkte wandern höchstens 2 mm je Teilschritt, damit Drehen nichts reißt. Die Ecke selbst springt
+beim Ziehen weiter sofort mit.

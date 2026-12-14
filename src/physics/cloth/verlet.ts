@@ -13,6 +13,9 @@ const CLOTH_SUB_STEPS = 6;
 
 const SHEAR_STIFFNESS = 0.85;
 
+/** Farthest a held vertex travels per substep (m). */
+const PIN_MAX_STEP_M = 0.002;
+
 /**
  * Tangential slide per substep (m) below which a touching vertex sticks (static
  * friction). Above gravity's per-substep step (g·dt² ≈ 7.6e-5 m) so solver creep
@@ -23,11 +26,20 @@ const STATIC_FRICTION_SLIDE_M = 1.5e-4;
 const _contact: ObstacleContact = { x: 0, y: 0, z: 0, touching: false, nx: 0, ny: 1, nz: 0 };
 
 function enforcePins(state: VerletState, params: VerletParams): void {
-  for (let c = 0; c < params.pinnedCornersCount; c++) {
-    const vIdx = params.cornerIndexMap[c];
-    const anchor = params.pinPositions[c];
-    vec3Set(state.pos, vIdx, anchor.x, anchor.y, anchor.z);
-    vec3Set(state.oldPos, vIdx, anchor.x, anchor.y, anchor.z);
+  const { pos } = state;
+  for (const pin of params.pins) {
+    const i = pin.vertex * 3;
+    const dx = pin.x - pos[i];
+    const dy = pin.y - pos[i + 1];
+    const dz = pin.z - pos[i + 2];
+    // A turned or widened clamp travels to its target instead of jumping.
+    const distance = Math.hypot(dx, dy, dz);
+    const share = distance > PIN_MAX_STEP_M ? PIN_MAX_STEP_M / distance : 1;
+    const x = pos[i] + dx * share;
+    const y = pos[i + 1] + dy * share;
+    const z = pos[i + 2] + dz * share;
+    vec3Set(state.pos, pin.vertex, x, y, z);
+    vec3Set(state.oldPos, pin.vertex, x, y, z);
   }
 }
 

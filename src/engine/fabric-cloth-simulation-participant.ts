@@ -2,6 +2,7 @@ import {
   defaultFabricClothParams,
   FABRIC_CLOTH_REST_PLANE_XY_ATTR,
   isFabricClothAssetKind,
+  type FabricClothPins,
   type FabricClothSimParams,
 } from '@/scene/asset-fabric-cloth';
 import { verletParamsFromFabricCloth } from '@/physics/cloth/verlet-params';
@@ -18,7 +19,9 @@ import {
 import { FabricClothPinSet } from './fabric-cloth-pins';
 import {
   applyPinWorldPositionsToBinding,
-  buildPinCornersEntityLocal,
+  buildPinsEntityLocal,
+  clampTargets,
+  pinWorldQuaternion,
   createFabricClothVerletBinding,
   flushBindingPlane,
   pinPositionsWorldFromEntity,
@@ -28,7 +31,7 @@ import {
   wakeFabricClothVerletBinding,
   type FabricClothVerletBinding,
 } from './fabric-cloth-verlet-session';
-import { Box3, Mesh, Vector3, type Object3D, type Scene } from 'three/webgpu';
+import { Box3, Euler, Mesh, Quaternion, Vector3, type Object3D, type Scene } from 'three/webgpu';
 
 const GRAB_UNDO_LIMIT = 40;
 /** Frames the released cloth keeps falling before it is frozen again. */
@@ -117,10 +120,8 @@ export class FabricClothSimulationParticipant {
       const target = this.grabTarget(entry);
       stepClothGrab(target, entry.grip ?? null, verletParamsFromFabricCloth({
         physics: fabric.physics,
-        sim: fabric.sim,
         sceneColliders: buildSceneColliderSnapshot(this.registry, { worldSessionActive: true }),
-        cornerIndexMap: entry.binding.cornerIndexMap,
-        pinPositionsWorld: pinPositionsWorldFromEntity(runtime.object, fabric.sim),
+        pins: clampTargets(entry.binding, runtime.object, fabric.sim),
       }));
       if (!entry.grip) {
         entry.settle = (entry.settle ?? 1) - 1;
@@ -312,6 +313,31 @@ export class FabricClothSimulationParticipant {
     wakeFabricClothVerletBinding(entry.binding);
   }
 
+  /** Turns a clamp to the orientation of its marker. */
+  applyPinRotate(entityId: string, cornerIndex: number, pinObject: Object3D): void {
+    const entry = this.entries.get(entityId);
+    const runtime = this.registry.getRuntime(entityId);
+    const sim = runtime?.entity.fabricClothParams?.sim;
+    if (!entry || !runtime || !sim) {return;}
+    const local = runtime.object.getWorldQuaternion(new Quaternion()).invert()
+      .multiply(pinObject.quaternion);
+    const euler = new Euler().setFromQuaternion(local);
+    const pins = sim.pins.map((pin, c) =>
+      c === cornerIndex ? { ...pin, rotation: { x: euler.x, y: euler.y, z: euler.z } } : pin,
+    ) as FabricClothPins;
+    this.registry.setKindParams('fabricCloth', entityId, { sim: { ...sim, pins } });
+    wakeFabricClothVerletBinding(entry.binding);
+  }
+
+  /** Frozen cloth: lets the cloth follow changed pins for a while (see `stepGrab`). */
+  followPins(entityId: string): void {
+    const entry = this.entries.get(entityId);
+    if (!entry) {return;}
+    entry.grip = null;
+    entry.settle = GRAB_SETTLE_FRAMES;
+    this.touchGrab(entityId);
+  }
+
   applyPinDrag(entityId: string, cornerIndex: number, pinObject: Object3D): void {
     const entry = this.entries.get(entityId);
     const runtime = this.registry.getRuntime(entityId);
@@ -330,28 +356,18 @@ export class FabricClothSimulationParticipant {
       entry.binding.pos,
     );
 
-    const pinCorners = buildPinCornersEntityLocal(
-      runtime.object,
-      entry.pinSet.getPinWorldPositions(),
-      runtime.entity.fabricClothParams?.sim.pinCorners ??
-        defaultFabricClothParams().sim.pinCorners,
-    );
     const currentSim =
       runtime.entity.fabricClothParams?.sim ?? defaultFabricClothParams().sim;
+    const pins = buildPinsEntityLocal(
+      runtime.object,
+      entry.pinSet.getPinWorldPositions(),
+      currentSim.pins,
+    );
     this.registry.setKindParams('fabricCloth', entityId, {
-      sim: { ...currentSim, pinCorners },
+      sim: { ...currentSim, pins },
     });
   }
 
-  /** Frozen cloth: moves the pin and lets the cloth follow for a while (see `stepGrab`). */
-  previewPinDragWhenPaused(entityId: string, cornerIndex: number, pinObject: Object3D): void {
-    const entry = this.entries.get(entityId);
-    if (!entry) {return;}
-    this.applyPinDrag(entityId, cornerIndex, pinObject);
-    entry.grip = null;
-    entry.settle = GRAB_SETTLE_FRAMES;
-    this.touchGrab(entityId);
-  }
 
   onSimPinsChanged(
     entityId: string,
@@ -373,22 +389,22 @@ export class FabricClothSimulationParticipant {
         prevCount,
         binding.oldPos,
       );
-      const pinCorners = buildPinCornersEntityLocal(
+      const pins = buildPinsEntityLocal(
         runtime.object,
         pinSet.getPinWorldPositions(),
-        nextSim.pinCorners,
+        nextSim.pins,
       );
       const currentSim =
         runtime.entity.fabricClothParams?.sim ?? defaultFabricClothParams().sim;
       this.registry.setKindParams('fabricCloth', entityId, {
-        sim: { ...currentSim, pinCorners },
+        sim: { ...currentSim, pins },
       });
       applyPinWorldPositionsToBinding(
         binding,
         nextCount,
         pinPositionsWorldFromEntity(runtime.object, {
           ...nextSim,
-          pinCorners,
+          pins,
         }),
       );
     } else if (nextCount < prevCount) {
@@ -418,6 +434,9 @@ export class FabricClothSimulationParticipant {
     _prevCount: number,
   ): void {
     pinSet.applyVisibility(sim.pinnedCornersCount, true);
+    sim.pins.forEach((pin, corner) => {
+      pinSet.setClamp(corner, pin.radiusM, pinWorldQuaternion(entityRoot, pin.rotation));
+    });
     pinSet.syncFromWorldCenterline(binding.cornerIndexMap, binding.pos);
     applyPinWorldPositionsToBinding(
       binding,

@@ -145,7 +145,7 @@ Texture auf der Stofffläche: **Cover** auf Plane mit **exakt** berechneten Maß
 | **Solver** | CPU Verlet + SDF, fester Substep-Ablauf, Reibung an einer Stelle, Sleep — Details [`requirements-physics.md`](./requirements-physics.md) (*Fabric cloth — CPU Verlet*); kein OGC-lite |
 | **Mesh** | Physische **Doppelhülle** (Top/Bottom); Centerline-Partikel; `restPlaneXY` für Border-TSL unverändert |
 | **Tuning** | `fabricClothParams.physics` — Presets `silk` \| `satin` \| `linen` \| `chiffon` + Slider (wie Silk Studio Panel) |
-| **Pins** | `sim.pinnedCornersCount` 0–4; `sim.pinCorners[4]` in **Entity-Lokalraum**; Gizmo Phase E |
+| **Pins** | `sim.pinnedCornersCount` 0–4; `sim.pins[4]` (Position, Drehung, Klammerradius) in **Entity-Lokalraum**; Gizmo Phase E |
 | **Rest / Spawn** | `entity.transform` (Position, Rotation) + `sim.restPose` (lokales Offset/Extra-Rotation für Ruhegitter) |
 | **Material** | `fabricClothMaterialId` nur **Look** (PBR/Procedural); Preset-Buttons dürfen optional PBR-Felder setzen (wie Silk) — **nicht** Sim-Resolver über `fabricDrape` |
 

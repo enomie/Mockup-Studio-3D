@@ -25,6 +25,7 @@ import {
   getAssetKindDefinition,
   mergeKindParamPatch,
   mergeKindWallpaperPatternPatch,
+  withCompleteFabricClothParams,
 } from '@/scene/asset-kind-registry';
 import {
   cloneMonitorParams,
@@ -269,7 +270,8 @@ export class EntityRegistry {
    * Swaps in a stored entity (undo/redo). Re-applies transform and visibility to the
    * existing object; the caller rebuilds the geometry.
    */
-  restoreEntity(entity: AssetEntity): void {
+  restoreEntity(stored: AssetEntity): void {
+    const entity = withCompleteFabricClothParams(stored);
     const runtime = this.entities.get(entity.id);
     if (!runtime) {return;}
     runtime.entity = entity;
@@ -279,7 +281,8 @@ export class EntityRegistry {
   }
 
   /** Re-inserts a stored entity with a fresh (empty) object root (undo of a removal). */
-  insertRestoredEntity(entity: AssetEntity, object: Object3D): void {
+  insertRestoredEntity(stored: AssetEntity, object: Object3D): void {
+    const entity = withCompleteFabricClothParams(stored);
     object.userData.entityId = entity.id;
     this.applyTransformToObject(object, entity.transform);
     object.visible = entity.visible;

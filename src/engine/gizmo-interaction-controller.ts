@@ -167,7 +167,7 @@ export class GizmoInteractionController {
       const pinned =
         selectedAsset.entity.fabricClothParams?.sim.pinnedCornersCount ?? 0;
       if (
-        mode === 'translate' &&
+        (mode === 'translate' || mode === 'rotate') &&
         pinned > 0 &&
         fabricClothSimulation.hasBinding(selectedAsset.entity.id)
       ) {
@@ -177,8 +177,10 @@ export class GizmoInteractionController {
           selectedAsset.entity.id,
           activeCorner,
         );
-        if (pinMesh) {
-          gizmo.setTransformMode('translate');
+        // A needle has no orientation; only clamps turn.
+        const turnable = (selectedAsset.entity.fabricClothParams?.sim.pins[activeCorner].radiusM ?? 0) > 0;
+        if (pinMesh && (mode === 'translate' || turnable)) {
+          gizmo.setTransformMode(mode);
           gizmo.attach(pinMesh);
           gizmo.setEnabled(true);
           return;
@@ -571,17 +573,16 @@ export class GizmoInteractionController {
     if (entityId === null || cornerIndex === null) {return false;}
 
     const phase = this.deps.worldPhysics.getPhase();
-    if (phase === 'simulating') {
-      this.deps.fabricClothSimulation.applyPinDrag(entityId, cornerIndex, attached);
-    } else if (phase === 'paused') {
-      this.deps.fabricClothSimulation.previewPinDragWhenPaused(
-        entityId,
-        cornerIndex,
-        attached,
-      );
-      this.deps.settleCloth();
+    if (phase !== 'simulating' && phase !== 'paused') {return false;}
+    const participant = this.deps.fabricClothSimulation;
+    if (this.deps.getMode() === 'rotate') {
+      participant.applyPinRotate(entityId, cornerIndex, attached);
     } else {
-      return false;
+      participant.applyPinDrag(entityId, cornerIndex, attached);
+    }
+    if (phase === 'paused') {
+      participant.followPins(entityId);
+      this.deps.settleCloth();
     }
     this.deps.viewportInvalidation.invalidate();
     return true;

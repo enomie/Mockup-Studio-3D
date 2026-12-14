@@ -70,7 +70,9 @@ Fallverhalten und Oberflächenmaterial sind unabhängig voneinander.
 - „Pinned corners“ 0–4, Reihenfolge: hinten rechts, hinten links, vorne links, vorne rechts.
 - Pin-Kugel anklicken (Fangradius 14 px) wählt sie (orange). Direkt ziehen verschiebt sie parallel zum Bild;
   achsgenau mit `E` und Gizmo. Während Simulation und Freeze; im Freeze fällt das Tuch nach.
-- Anker sind lokal zum Tuch gespeichert. **Offen:** Größenänderung im Panel verschiebt die Anker nicht mit.
+- **Klammer:** „Clamp size“ (0–5 cm, 0 = Nadel) hält ein Stück Stoff flach; „Clamp rot X/Y/Z“ oder `R` mit
+  Gizmo dreht es. Eine durchscheinende Scheibe zeigt die Lage.
+- Pins liegen in `sim.pins` (position, rotation, radiusM), lokal zum Tuch. **Offen:** Größenänderung im Panel verschiebt die Anker nicht mit.
 - Tuch drehen oder Höhe ändern: erst Reset, dann wieder Start.
 
 ### Den Faltenwurf gestalten
@@ -125,7 +127,7 @@ verkleinert anzeigen, danach das Original wiederherstellen und eingeblendete Ove
 
 **Szenenwerte übernehmen** („übernimm“): Store `project` in IndexedDB lesen. Er enthält mehrere Szenen;
 die aktuelle über die Objekt-IDs bzw. den letzten Eintrag bestimmen und gegen die Anzeige prüfen.
-Relevant: `transform`, `sphereParams`, `fabricClothParams` (physics, sim.pinCorners, border), `materials`.
+Relevant: `transform`, `sphereParams`, `fabricClothParams` (physics, sim.pins, border), `materials`.
 
 ## 8. Nach Codeänderungen
 Regeln in `AGENTS.md`: `npx vitest run`, `npm run lint`, `npm run build`, auf `main` committen und pushen.

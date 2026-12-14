@@ -4,7 +4,10 @@ import {
   defaultFabricClothParams,
   isFabricClothAssetKind,
   isFabricClothBakedAssetKind,
+  type FabricClothPin,
+  type FabricClothPins,
 } from '@/scene/asset-fabric-cloth';
+import { formatDegreesDisplay, parseDegreesDisplayInput } from '@/units/angle';
 import { formatFabricClothBakedMeshSubtitle } from '@/scene/user-baked-asset';
 import {
   computeFaceSize,
@@ -61,6 +64,36 @@ const FABRIC_PRESET_OPTIONS: readonly PanelSelectOption[] = FABRIC_PHYSICS_PRESE
 
 /** "Custom" is listed only while active (after editing a slider); it cannot be picked. */
 const FABRIC_CUSTOM_OPTION: PanelSelectOption = { value: 'custom', label: 'Custom' };
+
+const RAD_TO_DEG = 180 / Math.PI;
+
+function PinClampFields({ pin, onChange }: { pin: FabricClothPin; onChange: (pin: FabricClothPin) => void }) {
+  return (
+    <>
+      <PanelAxisField
+        label="Clamp size"
+        unit="m"
+        value={mToMm(pin.radiusM)}
+        format={(mm) => formatMmAsMeters(mm, LENGTH_DECIMALS)}
+        parse={parseMmInput}
+        onChange={(mm) => { onChange({ ...pin, radiusM: mmToM(mm) }); }}
+      />
+      {pin.radiusM > 0 ? (['x', 'y', 'z'] as const).map((axis) => (
+        <PanelAxisField
+          key={axis}
+          label={`Clamp rot ${axis.toUpperCase()}`}
+          unit="°"
+          value={pin.rotation[axis] * RAD_TO_DEG}
+          format={formatDegreesDisplay}
+          parse={parseDegreesDisplayInput}
+          onChange={(degrees) => {
+            onChange({ ...pin, rotation: { ...pin.rotation, [axis]: degrees / RAD_TO_DEG } });
+          }}
+        />
+      )) : null}
+    </>
+  );
+}
 
 export function FabricClothFields({
   entity,
@@ -155,6 +188,17 @@ export function FabricClothFields({
               options={PIN_CORNER_OPTIONS.slice(0, pinnedCornersCount)}
               onChange={(value) => {
                 setFabricClothActivePinCorner(entity.id, Number.parseInt(value, 10));
+              }}
+            />
+          ) : null}
+          {pinnedCornersCount > 0 ? (
+            <PinClampFields
+              pin={fabricClothParams.sim.pins[activePinCorner]}
+              onChange={(pin) => {
+                const pins = fabricClothParams.sim.pins.map((p, i) =>
+                  i === activePinCorner ? pin : p,
+                ) as FabricClothPins;
+                setKindParams('fabricCloth', entity.id, { sim: { ...fabricClothParams.sim, pins } });
               }}
             />
           ) : null}
