@@ -11,6 +11,8 @@ import { vec3Get, vec3Set } from '@/physics/cloth/float-buffer';
 const FABRIC_CLOTH_PIN_MESH_ROLE = 'fabricClothPin';
 
 const PIN_RADIUS_M = 0.009;
+const PIN_COLOR = 0x0284c7;
+const ACTIVE_PIN_COLOR = 0xf59e0b;
 
 export class FabricClothPinSet {
   readonly pinAnchors: Mesh[] = [];
@@ -20,14 +22,13 @@ export class FabricClothPinSet {
     readonly entityId: string,
   ) {
     const pinGeo = new SphereGeometry(PIN_RADIUS_M, 16, 16);
-    const pinMat = new MeshStandardMaterial({
-      color: 0x0284c7,
-      roughness: 0.2,
-      metalness: 0.8,
-    });
 
     for (let c = 0; c < 4; c++) {
-      const pinMesh = new Mesh(pinGeo, pinMat);
+      // One material per pin so the active one can be coloured.
+      const pinMesh = new Mesh(
+        pinGeo,
+        new MeshStandardMaterial({ color: PIN_COLOR, roughness: 0.2, metalness: 0.8 }),
+      );
       pinMesh.castShadow = true;
       pinMesh.userData.assetMeshRole = FABRIC_CLOTH_PIN_MESH_ROLE;
       pinMesh.userData.fabricClothEntityId = entityId;
@@ -74,6 +75,18 @@ export class FabricClothPinSet {
     }
   }
 
+  setActivePin(cornerIndex: number | null): void {
+    this.pinAnchors.forEach((pin, corner) => {
+      (pin.material as MeshStandardMaterial).color.setHex(
+        corner === cornerIndex ? ACTIVE_PIN_COLOR : PIN_COLOR,
+      );
+    });
+  }
+
+  getPickables(): Mesh[] {
+    return this.pinAnchors.filter((pin) => pin.visible);
+  }
+
   getPinMesh(index: number): Mesh | undefined {
     return this.pinAnchors[index];
   }
@@ -89,13 +102,10 @@ export class FabricClothPinSet {
   dispose(): void {
     for (const pin of this.pinAnchors) {
       this.scene.remove(pin);
+      (pin.material as MeshStandardMaterial).dispose();
     }
     const first = this.pinAnchors[0];
     first.geometry.dispose();
-    const mat = first.material;
-    if (mat instanceof MeshStandardMaterial) {
-      mat.dispose();
-    }
     this.pinAnchors.length = 0;
   }
 }

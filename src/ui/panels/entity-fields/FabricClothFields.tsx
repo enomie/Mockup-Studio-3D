@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { parseHexColor, rgbToHex } from '@/colors/color-format';
 import { defaultBlockParams } from '@/scene/asset-block';
 import {
@@ -85,12 +84,9 @@ export function FabricClothFields({
   };
   const physics = fabricClothParams.physics;
   const pinnedCornersCount = fabricClothParams.sim.pinnedCornersCount;
-  const [pinSelection, setPinSelection] = useState({ entityId: entity.id, corner: 0 });
+  const selectedPinCorner = useAppStore((s) => s.activeClothPinCorner);
   const showPins = isFabricClothAssetKind(entity.assetKind);
-  const activePinCorner =
-    pinSelection.entityId === entity.id
-      ? Math.min(pinSelection.corner, Math.max(0, pinnedCornersCount - 1))
-      : 0;
+  const activePinCorner = Math.min(selectedPinCorner, Math.max(0, pinnedCornersCount - 1));
 
   const borderRgb =
     parseHexColor(fabricClothParams.borderColor) ?? { r: 0.23, g: 0.23, b: 0.23 };
@@ -147,10 +143,6 @@ export function FabricClothFields({
             options={PINNED_CORNER_OPTIONS}
             onChange={(value) => {
               const count = Number.parseInt(value, 10);
-              setPinSelection((prev) => ({
-                entityId: entity.id,
-                corner: Math.min(prev.corner, Math.max(0, count - 1)),
-              }));
               setKindParams('fabricCloth', entity.id, {
                 sim: { ...fabricClothParams.sim, pinnedCornersCount: count },
               });
@@ -162,9 +154,7 @@ export function FabricClothFields({
               value={String(activePinCorner)}
               options={PIN_CORNER_OPTIONS.slice(0, pinnedCornersCount)}
               onChange={(value) => {
-                const idx = Number.parseInt(value, 10);
-                setPinSelection({ entityId: entity.id, corner: idx });
-                setFabricClothActivePinCorner(entity.id, idx);
+                setFabricClothActivePinCorner(entity.id, Number.parseInt(value, 10));
               }}
             />
           ) : null}

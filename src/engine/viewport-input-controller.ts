@@ -2,6 +2,7 @@ import { Vector2 } from 'three/webgpu';
 import { VIEWPORT_CLICK_DRAG_THRESHOLD_PX } from '@/constants';
 import type { CameraController } from './camera-controller';
 import type { ClothGrabController } from './cloth-grab-controller';
+import type { ClothPinController } from './cloth-pin-controller';
 import type { GizmoController } from './gizmo-controller';
 import type { SelectionController } from './selection-controller';
 
@@ -26,9 +27,15 @@ export class ViewportInputController {
   private patchLengthDragging = false;
   private grab: ClothGrabController | null = null;
   private grabbing = false;
+  private pins: ClothPinController | null = null;
+  private draggingPin = false;
 
   setGrabController(grab: ClothGrabController): void {
     this.grab = grab;
+  }
+
+  setPinController(pins: ClothPinController): void {
+    this.pins = pins;
   }
 
   private readonly onPointerDown = (event: PointerEvent): void => {
@@ -91,6 +98,15 @@ export class ViewportInputController {
       return;
     }
 
+    if (!this.camera.isSpaceDown() && this.pins?.begin(event)) {
+      event.preventDefault();
+      this.activePointerId = event.pointerId;
+      this.activeButton = 0;
+      this.draggingPin = true;
+      this.domElement.setPointerCapture(event.pointerId);
+      return;
+    }
+
     this.activePointerId = event.pointerId;
     this.activeButton = 0;
     this.pointerDownPos.set(event.clientX, event.clientY);
@@ -119,6 +135,10 @@ export class ViewportInputController {
     if (this.activePointerId !== event.pointerId) {return;}
     if (this.grabbing) {
       this.grab?.move(event);
+      return;
+    }
+    if (this.draggingPin) {
+      this.pins?.move(event);
       return;
     }
     if (this.patchLengthDragging) {
@@ -177,6 +197,15 @@ export class ViewportInputController {
 
     if (this.grabbing) {
       this.grab?.end();
+      if (this.domElement.hasPointerCapture(event.pointerId)) {
+        this.domElement.releasePointerCapture(event.pointerId);
+      }
+      this.resetPointerState();
+      return;
+    }
+
+    if (this.draggingPin) {
+      this.pins?.end();
       if (this.domElement.hasPointerCapture(event.pointerId)) {
         this.domElement.releasePointerCapture(event.pointerId);
       }
@@ -266,5 +295,6 @@ export class ViewportInputController {
     this.gizmoConsumedPointer = false;
     this.patchLengthDragging = false;
     this.grabbing = false;
+    this.draggingPin = false;
   }
 }

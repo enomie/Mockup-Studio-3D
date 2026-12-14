@@ -1,5 +1,6 @@
 import { markEditorHelper } from './export-hide-helpers';
 import { ClothGrabController } from './cloth-grab-controller';
+import { ClothPinController } from './cloth-pin-controller';
 import type { ClothGrabSettings } from '@/scene/cloth-grab';
 import type { ArrangementContent } from '@/scene/arrangement-types';
 import {
@@ -218,6 +219,7 @@ export class MockupEngine implements SceneApi {
       fabricClothSimulation,
       viewportInvalidation: this.viewportInvalidation,
       getMode: () => this.appMode,
+      settleCloth: () => { this.clothGrab.run(); },
       isPatchAddPointActive: () => this.patchAddPoint.isActive(),
       emit: () => { this.emit(); },
       syncFixedRigidPose: (entityId) => { this.syncRigidPrimitivePoseFromRuntimeIfFixed(entityId); },
@@ -385,6 +387,28 @@ export class MockupEngine implements SceneApi {
     );
 
     viewportInput.setGrabController(engine.clothGrab);
+    viewportInput.setPinController(new ClothPinController({
+      domElement: renderer.domElement,
+      getCamera: () => cameras.camera,
+      getPins: () => fabricClothSimulation.getPinPickables(),
+      applyPinDrag: (entityId, cornerIndex, pin) => {
+        if (worldPhysics.getPhase() === 'paused') {
+          fabricClothSimulation.previewPinDragWhenPaused(entityId, cornerIndex, pin);
+          engine.clothGrab.run();
+        } else {
+          fabricClothSimulation.applyPinDrag(entityId, cornerIndex, pin);
+        }
+        engine.invalidateViewport();
+      },
+      selectPin: (entityId, cornerIndex) => {
+        engine.handleSelect(entityId);
+        engine.setFabricClothActivePinCorner(entityId, cornerIndex);
+      },
+      setDragging: (dragging) => {
+        engine.viewportInvalidation.setContinuous(dragging);
+        if (!dragging) {engine.emit();}
+      },
+    }));
     selection.setCameraProvider(() => cameras.camera);
     selection.setLightPickablesProvider(() => lightingSystem.getPickables());
     selection.setPatchPickablesProvider(

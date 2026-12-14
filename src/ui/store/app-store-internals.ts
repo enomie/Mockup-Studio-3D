@@ -146,6 +146,8 @@ export interface AppState {
   selectedEntityIds: readonly string[];
   /** Group panel values while two or more assets are selected. */
   selectionGroup: SelectionGroupState | null;
+  /** Active pin (0–3) of the selected cloth. */
+  activeClothPinCorner: number;
   patchHandleSelection: PatchHandleSelection | null;
   /** Group panel values while two or more anchors of one patch are selected. */
   patchPointGroup: PatchPointGroupState | null;
@@ -241,6 +243,7 @@ export let state: AppState = {
   selectedEntityId: null,
   selectedEntityIds: [],
   selectionGroup: null,
+  activeClothPinCorner: 0,
   patchHandleSelection: null,
   patchPointGroup: null,
   patchAddPointEntityId: null,
@@ -379,6 +382,7 @@ export function syncEngineStateFromEngine(): void {
     selectedEntityId: sceneApi.getSelectedEntityId(),
     selectedEntityIds: [...sceneApi.getSelectedEntityIds()],
     selectionGroup: sceneApi.getSelectionGroupState(),
+    activeClothPinCorner: sceneApi.getFabricClothActivePinCorner(sceneApi.getSelectedEntityId() ?? ''),
     patchHandleSelection: sceneApi.getPatchHandleSelection(),
     patchPointGroup: sceneApi.getPatchPointGroupState(),
     patchAddPointEntityId: sceneApi.getPatchAddPointEntityId(),

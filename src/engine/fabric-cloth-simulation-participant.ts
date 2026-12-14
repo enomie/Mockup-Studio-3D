@@ -269,6 +269,17 @@ export class FabricClothSimulationParticipant {
     return this.entries.get(entityId)?.pinSet.getPinMesh(cornerIndex);
   }
 
+  getPinPickables(): Mesh[] {
+    return [...this.entries.values()].flatMap((entry) => entry.pinSet.getPickables());
+  }
+
+  /** Colours one pin as active; every other pin gets the normal colour. */
+  setActivePin(entityId: string | null, cornerIndex: number): void {
+    for (const [id, entry] of this.entries) {
+      entry.pinSet.setActivePin(id === entityId ? cornerIndex : null);
+    }
+  }
+
   removeOne(entityId: string): void {
     const entry = this.entries.get(entityId);
     if (!entry) {return;}
@@ -332,8 +343,14 @@ export class FabricClothSimulationParticipant {
     });
   }
 
+  /** Frozen cloth: moves the pin and lets the cloth follow for a while (see `stepGrab`). */
   previewPinDragWhenPaused(entityId: string, cornerIndex: number, pinObject: Object3D): void {
+    const entry = this.entries.get(entityId);
+    if (!entry) {return;}
     this.applyPinDrag(entityId, cornerIndex, pinObject);
+    entry.grip = null;
+    entry.settle = GRAB_SETTLE_FRAMES;
+    this.touchGrab(entityId);
   }
 
   onSimPinsChanged(

@@ -47,6 +47,8 @@ export interface GizmoInteractionDeps {
   worldPhysics: WorldPhysicsSessionController;
   fabricClothSimulation: FabricClothSimulationParticipant;
   viewportInvalidation: ViewportInvalidation;
+  /** Runs the physics of a frozen cloth until it has followed a moved pin. */
+  settleCloth: () => void;
   getMode: () => AppMode;
   /** While the patch add-point mode runs, no transform gizmo is shown. */
   isPatchAddPointActive: () => boolean;
@@ -122,6 +124,10 @@ export class GizmoInteractionController {
     const selectedAsset = registry.getSelectedRuntime();
     const selectedAssetObject =
       selectedAsset?.entity.visible !== false ? selectedAsset?.object ?? null : null;
+    fabricClothSimulation.setActivePin(
+      selectedAsset?.entity.id ?? null,
+      selectedAsset ? this.getFabricClothActivePinCorner(selectedAsset.entity.id) : 0,
+    );
     if (this.deps.isPatchAddPointActive()) {
       gizmo.setEnabled(false);
       gizmo.attach(null);
@@ -573,6 +579,7 @@ export class GizmoInteractionController {
         cornerIndex,
         attached,
       );
+      this.deps.settleCloth();
     } else {
       return false;
     }

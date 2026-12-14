@@ -152,7 +152,7 @@ export class ClothGrabController {
   }
 
   /** Runs the fabric physics frame by frame until the cloth is frozen again. */
-  private run(): void {
+  run(): void {
     if (this.frame !== null) {return;}
     const tick = (): void => {
       const busy = this.deps.isFrozen() && this.deps.participant.stepGrab();

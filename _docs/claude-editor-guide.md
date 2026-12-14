@@ -68,7 +68,8 @@ Fallverhalten und Oberflächenmaterial sind unabhängig voneinander.
 
 ### Pins
 - „Pinned corners“ 0–4, Reihenfolge: hinten rechts, hinten links, vorne links, vorne rechts.
-- Pin-Kugel anklicken und mit `E` ziehen, auch während der Simulation.
+- Pin-Kugel anklicken (Fangradius 14 px) wählt sie (orange). Direkt ziehen verschiebt sie parallel zum Bild;
+  achsgenau mit `E` und Gizmo. Während Simulation und Freeze; im Freeze fällt das Tuch nach.
 - Anker sind lokal zum Tuch gespeichert. **Offen:** Größenänderung im Panel verschiebt die Anker nicht mit.
 - Tuch drehen oder Höhe ändern: erst Reset, dann wieder Start.
 

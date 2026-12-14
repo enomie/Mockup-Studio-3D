@@ -1730,3 +1730,11 @@ und Fuge einstellbar. Scharfe Leinwandkanten, weil die Bildfläche eine ebene Pl
 gebackenes Tuch beim Bake auf y = 0. Die Umbauten ersetzen nur Meshes; wer die Maße ändert, setzt die
 Höhe jetzt selbst mit `syncEntityYForFoot`, noch vor dem ersten `await`. Verworfen: Höhe nur in
 `placeBakedCloth` nachsetzen (derselbe Fehler bei jeder Verschiebung während eines Umbaus).
+
+## 2026-12-14 — Pins direkt im Viewport anwählen und ziehen
+
+Pins hatten keine Klickprüfung; wählbar waren sie nur über „Active pin“. `ClothPinController` sucht den Pin
+am Bildschirm (14 px, auch hinter Stoff; die Kugel ist nur 9 mm) und zieht ihn parallel zum Bild. Gewählt wird
+erst beim Loslassen, damit sich der Gizmo nicht unter den laufenden Klick hängt. Im Freeze läuft nach dem
+Verschieben die Nachlauf-Simulation des Grab-Werkzeugs, sonst wird nur ein Vertex zur Spitze gezogen; das
+entspannt auch von Hand geformte Falten.
