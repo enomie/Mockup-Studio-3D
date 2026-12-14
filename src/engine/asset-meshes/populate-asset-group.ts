@@ -25,6 +25,7 @@ import {
   addPicture,
   addWall,
 } from './populate-primitives';
+import { addFloaterPicture } from './populate-floater-picture';
 import { addBook } from './populate-book';
 import { resolveBookParams } from '@/scene/asset-book';
 import { addTrianglePatch } from './populate-triangle-patch';
@@ -83,6 +84,22 @@ export function populateAssetGroup(
         context.geometryVisibility,
         context.imageSurfaces,
       );
+      break;
+    case 'picture-floater':
+      if (!resolver) {return;}
+      addFloaterPicture(group, {
+        faceWidth,
+        faceHeight,
+        resolver,
+        imageTexture: context.imageTexture ?? null,
+        materials,
+        imageWidth: context.imageWidth,
+        imageHeight: context.imageHeight,
+        sizeScale,
+        params: context.floaterParams,
+        geometryVisibility: context.geometryVisibility,
+        imageSurfaces: context.imageSurfaces,
+      });
       break;
     case 'smartphone':
     case 'tablet':

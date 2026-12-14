@@ -30,6 +30,7 @@ import { defaultGeometryVisibilityForKind } from './geometry-visibility-defaults
 const ALL_ASSET_KINDS: Record<AssetKind, true> = {
   print: true,
   picture: true,
+  'picture-floater': true,
   smartphone: true,
   tablet: true,
   monitor: true,
@@ -62,6 +63,11 @@ const EXPECTED_METADATA: Record<
 > = {
   print: {
     family: 'print',
+    rebuildStrategy: 'sync-populateAssetGroup',
+    screenImageRole: 'front',
+  },
+  'picture-floater': {
+    family: 'picture',
     rebuildStrategy: 'sync-populateAssetGroup',
     screenImageRole: 'front',
   },
@@ -175,6 +181,7 @@ const EXPECTED_METADATA: Record<
 const EXPECTED_DEFAULT_SLICE_KEYS: Record<AssetKind, string[]> = {
   print: ['printParams'],
   picture: [],
+  'picture-floater': ['floaterParams'],
   smartphone: [],
   tablet: [],
   monitor: [],

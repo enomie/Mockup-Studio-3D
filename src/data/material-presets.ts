@@ -22,6 +22,7 @@ import {
   MATERIAL_GOLD_ID,
   MATERIAL_PAINT_METALLIC_ID,
   MATERIAL_PAPER_ID,
+  MATERIAL_WOOD_POROUS_BEIGE_ID,
   MATERIAL_PLASTIC_MATTE_ID,
   MATERIAL_PLASTIC_SMOOTH_ID,
   MATERIAL_CONCRETE_POROUS_ID,
@@ -244,6 +245,19 @@ export const MATERIAL_PRESETS: MaterialPreset[] = [
     seed: 0,
   },
   {
+    id: 'material-wood-porous-beige',
+    name: 'Wood Porous Beige',
+    source: 'builtin',
+    kind: 'textured',
+    proceduralProfile: 'wood-porous',
+    color: { r: 0.82, g: 0.72, b: 0.56 },
+    roughness: 0.55,
+    metalness: 0,
+    normalScale: 0.8,
+    tileScale: 6,
+    seed: 0,
+  },
+  {
     id: 'material-concrete',
     name: 'Concrete Stained',
     source: 'builtin',
@@ -393,6 +407,10 @@ function defaultPictureMaterials(): AssetMaterialSlots {
   };
 }
 
+function defaultFloaterPictureMaterials(): AssetMaterialSlots {
+  return { ...defaultPictureMaterials(), frameMaterialId: MATERIAL_WOOD_POROUS_BEIGE_ID };
+}
+
 function defaultPrintMaterials(): AssetMaterialSlots {
   return {
     frontMaterialId: MATERIAL_PAPER_ID,
@@ -488,6 +506,7 @@ export function defaultMaterialsForKind(assetKind: AssetKind): AssetMaterialSlot
   }
   if (assetKind === 'wall' || assetKind === 'wall-door') {return defaultWallMaterials();}
   if (assetKind === 'picture') {return defaultPictureMaterials();}
+  if (assetKind === 'picture-floater') {return defaultFloaterPictureMaterials();}
   if (assetKind === 'print') {return defaultPrintMaterials();}
   if (isHandheldAssetKind(assetKind)) {return defaultHandheldMaterials();}
   if (isMonitorAssetKind(assetKind)) {return defaultMonitorMaterials();}

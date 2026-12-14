@@ -31,6 +31,7 @@ import {
   isPrintAssetKind,
   type AssetFaceContent,
   type AssetFaceId,
+  isPictureAssetKind,
 } from '@/scene/asset-faces';
 import type {
   AssetEntity,
@@ -887,7 +888,7 @@ export class AssetSystem {
     const runtime = this.registry.getRuntime(entityId);
     if (
       !runtime ||
-      (runtime.entity.assetKind !== 'picture' &&
+      (!isPictureAssetKind(runtime.entity.assetKind) &&
         !isHandheldAssetKind(runtime.entity.assetKind) &&
         !isMonitorAssetKind(runtime.entity.assetKind) &&
         !usesAsyncPackagingRebuild(runtime.entity.assetKind))

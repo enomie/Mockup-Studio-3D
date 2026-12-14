@@ -162,6 +162,7 @@ function rebuildPatch(
 const REBUILDERS: Record<AssetKind, EntityRebuilder> = {
   print: rebuildFacetedAsset,
   picture: rebuildPicture,
+  'picture-floater': rebuildPicture,
   smartphone: rebuildHandheld,
   tablet: rebuildHandheld,
   monitor: rebuildMonitor,
@@ -606,7 +607,8 @@ async function rebuildPicture(ctx: AssetRebuildContext, root: Group, entity: Ass
     const definition = getAssetKindDefinition(entity.assetKind);
     const materials = entity.materials ?? definition.getDefaultMaterials();
 
-    populateAssetGroup(root, 'picture', {
+    populateAssetGroup(root, entity.assetKind, {
+      floaterParams: entity.floaterParams,
       faceWidth: face.width,
       faceHeight: face.height,
       imageWidth,

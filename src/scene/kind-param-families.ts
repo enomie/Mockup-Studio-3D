@@ -4,6 +4,7 @@ import { isBlockAssetKind, type BlockParams } from './asset-block';
 import { isBookAssetKind, type BookParams } from './asset-book';
 import { isCylinderAssetKind, type CylinderParams } from './asset-cylinder';
 import { isPrintAssetKind } from './asset-faces';
+import { isFloaterPictureAssetKind, type FloaterPictureParams } from './asset-floater-picture';
 import { isFabricClothFamilyAssetKind, type FabricClothParams } from './asset-fabric-cloth';
 import { isHandheldAssetKind, type HandheldDeviceParams } from './asset-handheld';
 import { isMonitorAssetKind, type MonitorDeviceParams } from './asset-monitor';
@@ -25,6 +26,7 @@ export interface KindParamsByFamily {
   wall: WallParams;
   block: BlockParams;
   cylinder: CylinderParams;
+  floaterPicture: FloaterPictureParams;
   sphere: SphereParams;
   wheelCar: WheelCarParams;
   extrusion: ExtrusionParams;
@@ -50,6 +52,7 @@ const KIND_PARAM_FAMILY_GUARDS: Record<KindParamFamily, (kind: AssetKind) => boo
   wall: isWallAssetKind,
   block: isBlockAssetKind,
   cylinder: isCylinderAssetKind,
+  floaterPicture: isFloaterPictureAssetKind,
   sphere: isSphereAssetKind,
   wheelCar: isWheelCarAssetKind,
   extrusion: isExtrusionAssetKind,

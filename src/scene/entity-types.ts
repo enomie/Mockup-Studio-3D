@@ -10,6 +10,7 @@ import type { WineBottleParams } from './asset-wine-bottle';
 import type { PenParams } from './asset-pen';
 import type { BlockParams } from './asset-block';
 import type { CylinderParams } from './asset-cylinder';
+import type { FloaterPictureParams } from './asset-floater-picture';
 import type { SphereParams } from './asset-sphere';
 import type { WheelCarParams } from './asset-wheel-car';
 import type { FabricClothParams } from './asset-fabric-cloth';
@@ -84,6 +85,7 @@ export interface AssetEntity {
   /** Block dimensions (block). */
   blockParams?: BlockParams;
   cylinderParams?: CylinderParams;
+  floaterParams?: FloaterPictureParams;
   sphereParams?: SphereParams;
   wheelCarParams?: WheelCarParams;
   extrusionParams?: ExtrusionParams;

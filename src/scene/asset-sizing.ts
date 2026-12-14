@@ -43,6 +43,7 @@ import {
 } from './asset-pen';
 import { defaultBlockParams, isBlockAssetKind } from './asset-block';
 import { defaultCylinderParams, isCylinderAssetKind } from './asset-cylinder';
+import { defaultFloaterPictureParams, floaterBorderM } from './asset-floater-picture';
 import { defaultSphereParams, isSphereAssetKind } from './asset-sphere';
 import { isWheelCarAssetKind, wheelCarDimensionsM } from './asset-wheel-car';
 import {
@@ -102,6 +103,7 @@ export function referenceFaceWidth(assetKind: AssetKind): number {
     case 'print':
       return PRINT_REF_WIDTH;
     case 'picture':
+    case 'picture-floater':
       return PICTURE_REF_WIDTH;
     case 'smartphone':
       return SMARTPHONE_REF_SCREEN_HEIGHT_M * HANDHELD_PLACEHOLDER_ASPECT;
@@ -232,6 +234,7 @@ export function resolveAssetAspectRatio(
     case 'print':
       return PRINT_PLACEHOLDER_ASPECT;
     case 'picture':
+    case 'picture-floater':
       return PICTURE_PLACEHOLDER_ASPECT;
     case 'smartphone':
     case 'tablet':
@@ -450,6 +453,11 @@ export function assetFootprintHeight(
       return face.height;
     case 'picture':
       return face.height + 2 * PICTURE_FRAME_THICKNESS_M * scale;
+    case 'picture-floater':
+      return (
+        face.height +
+        2 * floaterBorderM(entity?.floaterParams ?? defaultFloaterPictureParams()) * scale
+      );
     case 'smartphone':
     case 'tablet': {
       const params = entity?.params;

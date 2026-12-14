@@ -26,6 +26,11 @@ export const GEOMETRY_PARTS_PICTURE: readonly AssetGeometryPartDescriptor[] = [
   partWithMaterial('backWall', 'Backplate', 'backWallMaterialId'),
 ];
 
+export const GEOMETRY_PARTS_FLOATER_PICTURE: readonly AssetGeometryPartDescriptor[] = [
+  partWithMaterial('frame', 'Frame', 'frameMaterialId'),
+  partWithMaterial('backWall', 'Canvas sides', 'backWallMaterialId'),
+];
+
 export const GEOMETRY_PARTS_HANDHELD: readonly AssetGeometryPartDescriptor[] = [
   partWithMaterial('frame', 'Frame', 'frameMaterialId'),
   partWithMaterial('glazing', 'Display glass', 'glazingMaterialId'),

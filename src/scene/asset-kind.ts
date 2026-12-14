@@ -1,6 +1,7 @@
 export type AssetKind =
   | 'print'
   | 'picture'
+  | 'picture-floater'
   | 'smartphone'
   | 'tablet'
   | 'monitor'

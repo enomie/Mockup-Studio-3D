@@ -13,6 +13,7 @@ export const MATERIAL_GLASS_PANE_ID = 'material-glass-pane';
 export const MATERIAL_GLASS_SOLID_ID = 'material-glass-solid';
 export const MATERIAL_GLASS_WINE_BOTTLE_ID = 'material-glass-wine-bottle';
 export const MATERIAL_WOOD_POROUS_ID = 'material-wood-porous';
+export const MATERIAL_WOOD_POROUS_BEIGE_ID = 'material-wood-porous-beige';
 export const MATERIAL_CONCRETE_POROUS_ID = 'material-concrete-porous';
 export const MATERIAL_FABRIC_ID = 'material-fabric';
 export const MATERIAL_CARBON_ID = 'material-carbon';

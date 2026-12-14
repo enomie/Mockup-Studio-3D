@@ -15,8 +15,8 @@ export function isPrintAssetKind(kind: AssetKind): kind is 'print' {
   return kind === 'print';
 }
 
-export function isPictureAssetKind(kind: AssetKind): kind is 'picture' {
-  return kind === 'picture';
+export function isPictureAssetKind(kind: AssetKind): kind is 'picture' | 'picture-floater' {
+  return kind === 'picture' || kind === 'picture-floater';
 }
 
 function sideColor(): AssetFaceContent {

@@ -122,11 +122,18 @@ import {
   GEOMETRY_PARTS_MONITOR,
   GEOMETRY_PARTS_NONE,
   GEOMETRY_PARTS_PICTURE,
+  GEOMETRY_PARTS_FLOATER_PICTURE,
   GEOMETRY_PARTS_TIN_CAN,
   GEOMETRY_PARTS_PEN,
   GEOMETRY_PARTS_WINE_BOTTLE,
   GEOMETRY_PARTS_EXTRUSION,
 } from './geometry-parts-catalog';
+import {
+  clampFloaterPictureParams,
+  cloneFloaterPictureParams,
+  defaultFloaterPictureParams,
+  type FloaterPictureParams,
+} from './asset-floater-picture';
 
 export type AssetKindFamily =
   | 'print'
@@ -151,6 +158,7 @@ export type AssetKindDefaultEntitySlice = Partial<
     | 'wallpaperPattern'
     | 'blockParams'
     | 'cylinderParams'
+    | 'floaterParams'
     | 'sphereParams'
     | 'wheelCarParams'
     | 'extrusionParams'
@@ -313,6 +321,29 @@ const ASSET_KIND_DEFINITIONS = {
       getDefaultEntitySlice: () => ({}),
       mergeParamPatch: () => ({}),
       cloneParamsFromEntity: () => ({}),
+    },
+  ),
+  'picture-floater': withSharedHooks(
+    {
+      kind: 'picture-floater',
+      family: 'picture',
+      rebuildStrategy: 'sync-populateAssetGroup',
+      screenImageRole: 'front',
+      geometryParts: GEOMETRY_PARTS_FLOATER_PICTURE,
+    },
+    {
+      getDefaultEntitySlice: () => ({ floaterParams: defaultFloaterPictureParams() }),
+      mergeParamPatch: (entity, partial) => ({
+        floaterParams: clampFloaterPictureParams(
+          partial as Partial<FloaterPictureParams>,
+          entity.floaterParams ?? defaultFloaterPictureParams(),
+        ),
+      }),
+      cloneParamsFromEntity: (entity) => ({
+        floaterParams: cloneFloaterPictureParams(
+          entity.floaterParams ?? defaultFloaterPictureParams(),
+        ),
+      }),
     },
   ),
   smartphone: withSharedHooks(

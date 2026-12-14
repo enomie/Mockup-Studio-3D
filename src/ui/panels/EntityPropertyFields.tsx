@@ -52,6 +52,8 @@ import {
   PenFields,
   TrianglePatchFields,
 } from './entity-fields';
+import { isFloaterPictureAssetKind } from '@/scene/asset-floater-picture';
+import { FloaterPictureFields } from './entity-fields/FloaterPictureFields';
 import { EntityDimensionsSection } from './entity-fields/EntityDimensionsSection';
 import { EntityPositionSection } from './entity-fields/EntityPositionSection';
 import { EntityTransformSection } from './entity-fields/EntityTransformSection';
@@ -187,6 +189,10 @@ export function EntityPropertyFields({
           screenImageFieldId={screenImageFieldId}
         />
       )}
+
+      {isFloaterPictureAssetKind(entity.assetKind) ? (
+        <FloaterPictureFields entity={entity} />
+      ) : null}
 
       {showPackagingDimensions ? (
         <EntityDimensionsSection

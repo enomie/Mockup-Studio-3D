@@ -1717,3 +1717,9 @@ The first `silk-fine` shader (30 threads x tileScale 20, strict over/under) look
   Reset swaps the two back.
 - Rejected: simulating only a radius without gravity (first version). It produced sharp spikes, not silk.
 - No self-collision; the shape is only saved by baking.
+
+## 2026-12-14 — Schattenfugenrahmen als eigenes Asset
+
+`picture-floater` ist ein eigener Kind statt einer Option am `picture`: Aufbau (Fuge, Fugenboden, Leinwandkörper,
+kein Glas) und Panel unterscheiden sich. Maße aus einem Foto geschätzt, Leiste 10 mm auf Wunsch des Users, Leistenbreite
+und Fuge einstellbar. Scharfe Leinwandkanten, weil die Bildfläche eine ebene Plane ist.

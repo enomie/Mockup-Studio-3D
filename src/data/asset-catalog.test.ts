@@ -6,6 +6,7 @@ import { ASSET_CATALOG } from './asset-catalog';
 const BUILTIN_CATALOG_KINDS: Record<Exclude<AssetKind, 'fabric-cloth-baked'>, true> = {
   print: true,
   picture: true,
+  'picture-floater': true,
   smartphone: true,
   tablet: true,
   monitor: true,

@@ -3,6 +3,7 @@ import type { AssetFaceId, AssetFaces } from '@/scene/asset-faces';
 import type { BeverageCanParams } from '@/scene/asset-beverage-can';
 import type { BlockParams } from '@/scene/asset-block';
 import type { CylinderParams } from '@/scene/asset-cylinder';
+import type { FloaterPictureParams } from '@/scene/asset-floater-picture';
 import type { SphereParams } from '@/scene/asset-sphere';
 import type { WheelCarParams } from '@/scene/asset-wheel-car';
 import type { FabricClothParams } from '@/scene/asset-fabric-cloth';
@@ -53,6 +54,7 @@ export interface AssetBuildContext {
   wallpaperPattern?: WallpaperPattern;
   blockParams?: BlockParams;
   cylinderParams?: CylinderParams;
+  floaterParams?: FloaterPictureParams;
   sphereParams?: SphereParams;
   wheelCarParams?: WheelCarParams;
   fabricClothParams?: FabricClothParams;

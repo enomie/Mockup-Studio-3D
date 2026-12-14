@@ -82,6 +82,7 @@ export const DEFAULT_IMAGE_SURFACE: ImageSurfaceSettings = {
 export function imageSurfaceSupportsPassepartout(assetKind: AssetKind): boolean {
   return (
     assetKind === 'picture' ||
+    assetKind === 'picture-floater' ||
     assetKind === 'smartphone' ||
     assetKind === 'tablet' ||
     assetKind === 'monitor' ||
@@ -194,6 +195,7 @@ function faceHasImage(
   if (faceId === 'front') {
     if (
       entity.assetKind === 'picture' ||
+      entity.assetKind === 'picture-floater' ||
       entity.assetKind === 'smartphone' ||
       entity.assetKind === 'tablet' ||
       entity.assetKind === 'wall' ||

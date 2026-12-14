@@ -46,6 +46,7 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
     icon: Book,
   },
   { kind: 'picture', label: 'Picture Frame', category: 'print', icon: Image },
+  { kind: 'picture-floater', label: 'Picture Frame Guggenheim', category: 'print', icon: Image },
   { kind: 'block', label: 'Object Block', category: 'objects', icon: Box },
   { kind: 'triangle-patch', label: 'Patch Triangle', category: 'objects', icon: Triangle },
   { kind: 'quad-patch', label: 'Patch Quad', category: 'objects', icon: Square },
