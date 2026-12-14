@@ -12,11 +12,15 @@ Neues Asset neben `picture`: Keilrahmen-Leinwand in einer schlanken Holzleiste m
 |---|---|
 | Leinwand (Bildfläche) | Breite 500 mm, Höhe aus Bild-Seitenverhältnis (ohne Bild 50 × 60) |
 | Keilrahmen-Tiefe | 20 mm, Kanten mit 2 mm Radius |
-| Schattenfuge | 8 mm rundum |
-| Leiste, Breite von vorne | 10 mm |
-| Leiste, Tiefe | 35 mm |
+| Schattenfuge | 8 mm rundum (einstellbar) |
+| Leiste, Breite von vorne | 15 mm (einstellbar) |
+| Leiste, Tiefe | 30 mm |
 | Leinwandfront unter Leistenfront | 4 mm |
-| Außenmaß | Leinwand + 2 × 18 mm |
+| Außenmaß | Leinwand + 2 × (Fuge + Leiste) = + 2 × 23 mm |
+
+## Einstellbar (Panel)
+**Frame width** (Default 15 mm, 5–40 mm) und **Gap** (Default 8 mm, 3–20 mm), je Instanz, über die Scene-API;
+Änderung baut die Geometrie neu. Tiefen bleiben fest und skalieren mit `sizeScale`.
 
 ## Aufbau
 1. **Leiste:** `createExtrudedFrameGeometry` (vier Gehrungsleisten, UVs in Metern, Maserung läuft je Leiste längs).
