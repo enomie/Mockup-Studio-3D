@@ -30,6 +30,19 @@ export const BUILTIN_IMAGES: ImageAsset[] = [
     "mimeType": "image/jpeg"
   },
   {
+    "id": "kunstdruck-drei-pferde--landscape--3000x2500",
+    "name": "kunstdruck-drei-pferde--landscape--3000x2500.jpg",
+    "url": "/images/kunstdruck-drei-pferde--landscape--3000x2500.jpg",
+    "width": 3000,
+    "height": 2500,
+    "orientation": "landscape",
+    "source": "starter",
+    "logicalName": "kunstdruck-drei-pferde",
+    "logicalFormat": "landscape",
+    "sizeToken": "3000x2500",
+    "mimeType": "image/jpeg"
+  },
+  {
     "id": "label-F--blue-transparent--square",
     "name": "label-F--blue-transparent--square.png",
     "url": "/images/label-F--blue-transparent--square.png",

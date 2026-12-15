@@ -14,6 +14,7 @@ export const BUILTIN_ARRANGEMENT_DEVICES_ID = 'builtin-arrangement-devices';
 const BUILTIN_ARRANGEMENT_BEVERAGES_ID = 'builtin-arrangement-beverages';
 const BUILTIN_ARRANGEMENT_CAR_ID = 'builtin-arrangement-car';
 const BUILTIN_ARRANGEMENT_FRAMED_PRINT_ID = 'builtin-arrangement-framed-print';
+const BUILTIN_ARRANGEMENT_FRAMED_PRINT_LANDSCAPE_ID = 'builtin-arrangement-framed-print-landscape';
 
 /** Arrangement the app starts with. */
 export const BUILTIN_ARRANGEMENT_DEFAULT_ID = BUILTIN_ARRANGEMENT_CLOTHING_ID;
@@ -111,6 +112,8 @@ const CAR_ASSETS: readonly ArrangementSpawn[] = [
 const FRAMED_PRINT_CENTER_HEIGHT_M = 1.5;
 /** Built-in image id (`public/images`), portrait 50 × 60 cm print. */
 const FRAMED_PRINT_IMAGE_ID = 'kunstdruck-bevor-der-tag-kommt--portrait--2500x3000';
+/** Built-in image id (`public/images`), landscape 60 × 50 cm print. */
+const FRAMED_PRINT_LANDSCAPE_IMAGE_ID = 'kunstdruck-drei-pferde--landscape--3000x2500';
 
 /** Wall at the origin; the frame hangs on its front face (+Z), back flush with the wall. */
 const FRAMED_PRINT_ASSETS: readonly ArrangementSpawn[] = [
@@ -122,6 +125,13 @@ const FRAMED_PRINT_ASSETS: readonly ArrangementSpawn[] = [
     screenImageId: FRAMED_PRINT_IMAGE_ID,
   },
 ];
+
+const FRAMED_PRINT_LANDSCAPE_ASSETS: readonly ArrangementSpawn[] = FRAMED_PRINT_ASSETS.map(
+  (spawn) =>
+    spawn.assetKind === 'picture-floater'
+      ? { ...spawn, screenImageId: FRAMED_PRINT_LANDSCAPE_IMAGE_ID }
+      : spawn,
+);
 
 export const ARRANGEMENT_PRESETS: readonly ArrangementPreset[] = [
   {
@@ -158,6 +168,13 @@ export const ARRANGEMENT_PRESETS: readonly ArrangementPreset[] = [
     source: 'builtin',
     description: 'Wall with a portrait 50 × 60 cm print in a Guggenheim floater frame',
     content: { kind: 'spawn', assets: FRAMED_PRINT_ASSETS },
+  },
+  {
+    id: BUILTIN_ARRANGEMENT_FRAMED_PRINT_LANDSCAPE_ID,
+    name: 'Framed print landscape',
+    source: 'builtin',
+    description: 'Wall with a landscape 60 × 50 cm print in a Guggenheim floater frame',
+    content: { kind: 'spawn', assets: FRAMED_PRINT_LANDSCAPE_ASSETS },
   },
 ];
 

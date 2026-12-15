@@ -10,9 +10,9 @@ import {
 } from './builtin-arrangements';
 
 describe('built-in arrangements', () => {
-  it('has five built-ins with unique ids', () => {
+  it('has six built-ins with unique ids', () => {
     const ids = ARRANGEMENT_PRESETS.map((preset) => preset.id);
-    expect(ids).toHaveLength(5);
+    expect(ids).toHaveLength(6);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ARRANGEMENT_PRESETS.every((preset) => preset.source === 'builtin')).toBe(true);
   });
@@ -88,5 +88,18 @@ describe('built-in arrangements', () => {
     expect(BUILTIN_IMAGES.map((image) => image.id)).toContain(frame.screenImageId);
     const image = BUILTIN_IMAGES.find((entry) => entry.id === frame.screenImageId);
     expect(image?.orientation).toBe('portrait');
+  });
+
+  it('Framed print landscape: same hanging as Framed print with a landscape image', () => {
+    const preset = ARRANGEMENT_PRESETS.find((entry) => entry.name === 'Framed print landscape');
+    expect(preset?.content.kind).toBe('spawn');
+    if (preset?.content.kind !== 'spawn') {return;}
+    const [wall, frame] = preset.content.assets;
+    expect(wall.assetKind).toBe('wall');
+    expect(frame.assetKind).toBe('picture-floater');
+    expect(frame.positionY).toBe(1.5);
+    expect(frame.position.z).toBeCloseTo(0.23);
+    const image = BUILTIN_IMAGES.find((entry) => entry.id === frame.screenImageId);
+    expect(image?.orientation).toBe('landscape');
   });
 });
