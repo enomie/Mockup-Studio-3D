@@ -95,7 +95,7 @@ describe('AssetSystem.setKindParams', () => {
 
     void assets.setKindParams('floaterPicture', 'e1', { frameWidthM: 0.03 });
 
-    // Default border is 18 mm, the new one 38 mm: the center moves up by the difference.
+    // Default border is 16 mm, the new one 36 mm: the center moves up by the difference.
     expect(registry.getRuntime('e1')?.entity.transform.position.y).toBeCloseTo(0.02);
   });
 });

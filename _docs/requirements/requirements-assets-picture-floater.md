@@ -8,7 +8,7 @@ umlaufender Schattenfuge. Bild, Seitenverhältnis (nie verzerrt), Referenzbreite
 | Teil | Maß |
 |---|---|
 | Leiste, Ansichtsbreite | 10 mm, einstellbar 5–40 mm (**Frame width**) |
-| Schattenfuge | 8 mm, einstellbar 3–20 mm (**Gap**) |
+| Schattenfuge | 6 mm, einstellbar 3–20 mm (**Gap**) |
 | Leiste, Tiefe | 30 mm |
 | Keilrahmen-Tiefe | 20 mm |
 | Leinwandfront unter Leistenfront | 4 mm |

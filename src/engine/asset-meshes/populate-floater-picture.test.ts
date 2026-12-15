@@ -35,8 +35,8 @@ function meshBounds(group: Group, role: string): Box3 {
 describe('addFloaterPicture', () => {
   it('surrounds the canvas with gap plus moulding width', () => {
     const size = meshBounds(build(), 'frame').getSize(new Vector3());
-    expect(size.x).toBeCloseTo(0.5 + 2 * 0.018);
-    expect(size.y).toBeCloseTo(0.6 + 2 * 0.018);
+    expect(size.x).toBeCloseTo(0.5 + 2 * 0.016);
+    expect(size.y).toBeCloseTo(0.6 + 2 * 0.016);
     expect(size.z).toBeCloseTo(0.03);
   });
 
@@ -67,6 +67,6 @@ describe('addFloaterPicture', () => {
   });
 
   it('reports the outer height as footprint', () => {
-    expect(assetFootprintHeight('picture-floater', { width: 0.5, height: 0.6 })).toBeCloseTo(0.636);
+    expect(assetFootprintHeight('picture-floater', { width: 0.5, height: 0.6 })).toBeCloseTo(0.632);
   });
 });

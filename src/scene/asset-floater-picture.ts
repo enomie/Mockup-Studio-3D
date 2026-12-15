@@ -22,7 +22,7 @@ export const FLOATER_CANVAS_RECESS_M = 0.004;
 export const FLOATER_CANVAS_EDGE_RADIUS_M = 0.003;
 
 export function defaultFloaterPictureParams(): FloaterPictureParams {
-  return { frameWidthM: 0.01, gapM: 0.008 };
+  return { frameWidthM: 0.01, gapM: 0.006 };
 }
 
 export function cloneFloaterPictureParams(params: FloaterPictureParams): FloaterPictureParams {
