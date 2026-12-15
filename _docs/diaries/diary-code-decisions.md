@@ -1746,3 +1746,9 @@ in diesem Radius flach, gedreht mit dem Pin. `sim.pinCorners` wurde zu `sim.pins
 ihre Pin-Positionen (keine Migration), bekommen beim Laden aber Standardwerte, sonst stürzt das Panel ab.
 Gehaltene Punkte wandern höchstens 2 mm je Teilschritt, damit Drehen nichts reißt. Die Ecke selbst springt
 beim Ziehen weiter sofort mit.
+
+## 2026-12-15 — Guggenheim-Rahmen: Bild auf Leinen, Kanten 3 mm
+
+Bild und Leinen liegen in einem Material (`createImageOnPresetMaterial`), die Bildfläche ist Teil des Leinwandkörpers
+mit gerundeter Vorderkante statt einer flachen Plane. Verworfen: Plane über der Rundung (hätte die Kante scharf
+gezeigt). Folge: keine Gloss-/Emissive-/Passepartout-Regler beim Floater (vom User freigegeben).

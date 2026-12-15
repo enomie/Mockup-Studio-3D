@@ -1,19 +1,18 @@
 import { BoxGeometry, Mesh, type Group, type Texture } from 'three/webgpu';
+import { createFloaterCanvasGeometries } from '@/engine/floater-canvas-geometry';
 import { createExtrudedFrameGeometry } from '@/engine/frame-geometry';
-import type { MaterialResolver } from '@/engine/material-resolver';
+import { createImageOnPresetMaterial, type MaterialResolver } from '@/engine/material-resolver';
 import {
   defaultFloaterPictureParams,
   FLOATER_CANVAS_DEPTH_M,
+  FLOATER_CANVAS_EDGE_RADIUS_M,
   FLOATER_CANVAS_RECESS_M,
   FLOATER_FRAME_DEPTH_M,
   type FloaterPictureParams,
 } from '@/scene/asset-floater-picture';
-import type { AssetFaceId } from '@/scene/asset-faces';
 import { isGeometryVisible, type AssetGeometryVisibility } from '@/scene/geometry-visibility';
-import { resolveImageSurfaceSettings, type ImageSurfaceSettings } from '@/scene/image-surface';
-import { MATERIAL_PAPER_ID, MATERIAL_WOOD_POROUS_BEIGE_ID } from '@/scene/material-ids';
+import { MATERIAL_FABRIC_ID, MATERIAL_WOOD_POROUS_BEIGE_ID } from '@/scene/material-ids';
 import type { AssetMaterialSlots } from '@/scene/material-types';
-import { createPassepartoutDisplayMeshes } from '@/engine/passepartout-meshes';
 import { resolveSlotGloss } from '@/scene/paper-gloss';
 import { resolveMeshMaterial, resolveSlotMeshMaterial } from './shared';
 
@@ -28,7 +27,6 @@ export interface FloaterPictureBuild {
   sizeScale: number;
   params?: FloaterPictureParams;
   geometryVisibility?: AssetGeometryVisibility;
-  imageSurfaces?: Partial<Record<AssetFaceId, ImageSurfaceSettings>>;
 }
 
 /** Board that closes the shadow gap; UVs in meters so the wood grain keeps its scale. */
@@ -45,8 +43,9 @@ function createGapBoardGeometry(width: number, height: number, thickness: number
 }
 
 /**
- * Stretched canvas floating inside a slim wooden moulding (L profile): frame front at z = 0,
- * canvas front recessed, visible gap all around down to the board at the back.
+ * Stretched linen canvas floating inside a slim wooden moulding (L profile): frame front at
+ * z = 0, canvas front recessed, visible gap all around down to the board at the back.
+ * The image is printed on the linen material (one mesh for front and rounded edge band).
  */
 export function addFloaterPicture(group: Group, build: FloaterPictureBuild): void {
   const { faceWidth, faceHeight, resolver, materials, sizeScale } = build;
@@ -83,33 +82,38 @@ export function addFloaterPicture(group: Group, build: FloaterPictureBuild): voi
   board.position.z = -frameDepth + boardThickness * 0.5;
   board.userData.assetMeshRole = 'frame';
 
-  // Stops just short of the image plane so the two front faces never z-fight.
-  const canvasBodyDepth = canvasDepth - 0.0001 * sizeScale;
-  const canvas = new Mesh(
-    new BoxGeometry(faceWidth, faceHeight, canvasBodyDepth),
-    resolveSlotMeshMaterial(resolver, materials, 'backWallMaterialId', MATERIAL_PAPER_ID),
+  const canvasCenterZ = canvasFrontZ - canvasDepth * 0.5;
+  const canvasParts = createFloaterCanvasGeometries(
+    faceWidth,
+    faceHeight,
+    canvasDepth,
+    FLOATER_CANVAS_EDGE_RADIUS_M * sizeScale,
   );
-  canvas.position.z = canvasFrontZ - canvasDepth + canvasBodyDepth * 0.5;
-  canvas.userData.assetMeshRole = 'backWall';
 
-  const screenMeshes = createPassepartoutDisplayMeshes({
-    resolver,
-    surface: resolveImageSurfaceSettings(build.imageSurfaces, 'front', {
-      assetKind: 'picture-floater',
-    }),
-    outerW: faceWidth,
-    outerH: faceHeight,
-    outerRadiusM: 0,
-    imageTexture: build.imageTexture,
-    imageW: build.imageWidth,
-    imageH: build.imageHeight,
-    zBase: canvasFrontZ,
-    sizeScale,
-    rounded: false,
-    screenPick: true,
-  });
+  const screen = new Mesh(
+    canvasParts.front,
+    createImageOnPresetMaterial(
+      resolver.resolvePreset.bind(resolver),
+      materials.backWallMaterialId ?? MATERIAL_FABRIC_ID,
+      build.imageTexture,
+      faceWidth,
+      faceHeight,
+      build.imageWidth,
+      build.imageHeight,
+    ),
+  );
+  screen.position.z = canvasCenterZ;
+  screen.userData.assetMeshRole = 'screen';
+  screen.userData.isAssetScreen = true;
 
-  group.add(...screenMeshes);
+  const canvasSides = new Mesh(
+    canvasParts.sides,
+    resolveSlotMeshMaterial(resolver, materials, 'backWallMaterialId', MATERIAL_FABRIC_ID),
+  );
+  canvasSides.position.z = canvasCenterZ;
+  canvasSides.userData.assetMeshRole = 'backWall';
+
+  group.add(screen);
   if (isGeometryVisible(build.geometryVisibility, 'frame')) {group.add(frame, board);}
-  if (isGeometryVisible(build.geometryVisibility, 'backWall')) {group.add(canvas);}
+  if (isGeometryVisible(build.geometryVisibility, 'backWall')) {group.add(canvasSides);}
 }

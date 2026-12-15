@@ -18,6 +18,8 @@ const GAP_MAX_M = 0.02;
 export const FLOATER_FRAME_DEPTH_M = 0.03;
 export const FLOATER_CANVAS_DEPTH_M = 0.02;
 export const FLOATER_CANVAS_RECESS_M = 0.004;
+/** Radius of the rounded edges around the canvas front face. */
+export const FLOATER_CANVAS_EDGE_RADIUS_M = 0.003;
 
 export function defaultFloaterPictureParams(): FloaterPictureParams {
   return { frameWidthM: 0.01, gapM: 0.008 };

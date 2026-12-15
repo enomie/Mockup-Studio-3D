@@ -18,9 +18,11 @@ Frame width und Gap sind je Instanz in `floaterParams` gespeichert (`asset-float
 
 ## Aufbau (`populate-floater-picture.ts`)
 Leiste aus vier Gehrungsleisten (`createExtrudedFrameGeometry`), Fugenboden hinten (6 mm, Frame-Material, UVs in
-Metern), Leinwandkörper als Box, Bild auf der Front. Kein Glas, keine Rückwand. Geometries: **Frame** und
-**Canvas sides**. Defaults: `material-wood-porous-beige`, Seiten `material-paper`.
+Metern), Leinwandkörper (`floater-canvas-geometry.ts`) mit **3 mm abgerundeten Kanten um die Bildfläche**. Das Bild liegt auf
+**Leinen** (`createImageOnPresetMaterial`, Preset aus Slot `backWallMaterialId`, Default `material-fabric`): ein Mesh für
+Front + Rundung (planare UVs, nie verzerrt), ein Mesh für die Seiten. Kein Glas, keine Rückwand. Geometries: **Frame** und
+**Canvas sides (linen)**. Frame-Default: `material-wood-porous-beige`.
+Keine Image-Oberflächenregler (Gloss, Emissive, Passepartout) — nur die Bildauswahl.
 
 ## Offen
-- Gerundete Leinwandkanten (die Bildfläche ist eine ebene Plane, daher vorerst scharfe Kanten).
-- Gewebestruktur auf der Bildfläche.
+- Linen-Farbe der Seiten (Preset ist Jute-beige, Foto zeigt Canvas-Weiß).

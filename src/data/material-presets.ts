@@ -408,7 +408,10 @@ function defaultPictureMaterials(): AssetMaterialSlots {
 }
 
 function defaultFloaterPictureMaterials(): AssetMaterialSlots {
-  return { ...defaultPictureMaterials(), frameMaterialId: MATERIAL_WOOD_POROUS_BEIGE_ID };
+  return {
+    frameMaterialId: MATERIAL_WOOD_POROUS_BEIGE_ID,
+    backWallMaterialId: MATERIAL_FABRIC_ID,
+  };
 }
 
 function defaultPrintMaterials(): AssetMaterialSlots {

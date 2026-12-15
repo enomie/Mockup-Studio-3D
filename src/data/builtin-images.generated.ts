@@ -17,6 +17,19 @@ export const BUILTIN_IMAGES: ImageAsset[] = [
     "mimeType": "image/png"
   },
   {
+    "id": "kunstdruck-bevor-der-tag-kommt--portrait--2500x3000",
+    "name": "kunstdruck-bevor-der-tag-kommt--portrait--2500x3000.jpg",
+    "url": "/images/kunstdruck-bevor-der-tag-kommt--portrait--2500x3000.jpg",
+    "width": 2500,
+    "height": 3000,
+    "orientation": "portrait",
+    "source": "starter",
+    "logicalName": "kunstdruck-bevor-der-tag-kommt",
+    "logicalFormat": "portrait",
+    "sizeToken": "2500x3000",
+    "mimeType": "image/jpeg"
+  },
+  {
     "id": "label-F--blue-transparent--square",
     "name": "label-F--blue-transparent--square.png",
     "url": "/images/label-F--blue-transparent--square.png",

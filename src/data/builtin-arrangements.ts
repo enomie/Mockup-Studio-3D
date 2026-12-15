@@ -4,6 +4,8 @@ import {
   type ArrangementSpawn,
 } from '@/scene/arrangement-types';
 import { FABRIC_CLOTH_REF_WIDTH_M } from '@/scene/asset-fabric-cloth';
+import { FLOATER_FRAME_DEPTH_M } from '@/scene/asset-floater-picture';
+import { defaultWallParams } from '@/scene/asset-wall';
 import { wheelCarDimensionsM } from '@/scene/asset-wheel-car';
 import { MATERIAL_ALUMINUM_BRUSHED_ID } from '@/scene/material-ids';
 
@@ -11,6 +13,7 @@ export const BUILTIN_ARRANGEMENT_CLOTHING_ID = 'builtin-arrangement-clothing';
 export const BUILTIN_ARRANGEMENT_DEVICES_ID = 'builtin-arrangement-devices';
 const BUILTIN_ARRANGEMENT_BEVERAGES_ID = 'builtin-arrangement-beverages';
 const BUILTIN_ARRANGEMENT_CAR_ID = 'builtin-arrangement-car';
+const BUILTIN_ARRANGEMENT_FRAMED_PRINT_ID = 'builtin-arrangement-framed-print';
 
 /** Arrangement the app starts with. */
 export const BUILTIN_ARRANGEMENT_DEFAULT_ID = BUILTIN_ARRANGEMENT_CLOTHING_ID;
@@ -104,6 +107,22 @@ const CAR_ASSETS: readonly ArrangementSpawn[] = [
   },
 ];
 
+/** Center height of the hung picture above the floor. */
+const FRAMED_PRINT_CENTER_HEIGHT_M = 1.5;
+/** Built-in image id (`public/images`), portrait 50 × 60 cm print. */
+const FRAMED_PRINT_IMAGE_ID = 'kunstdruck-bevor-der-tag-kommt--portrait--2500x3000';
+
+/** Wall at the origin; the frame hangs on its front face (+Z), back flush with the wall. */
+const FRAMED_PRINT_ASSETS: readonly ArrangementSpawn[] = [
+  { assetKind: 'wall', position: { x: 0, z: 0 } },
+  {
+    assetKind: 'picture-floater',
+    position: { x: 0, z: defaultWallParams().thicknessM / 2 + FLOATER_FRAME_DEPTH_M },
+    positionY: FRAMED_PRINT_CENTER_HEIGHT_M,
+    screenImageId: FRAMED_PRINT_IMAGE_ID,
+  },
+];
+
 export const ARRANGEMENT_PRESETS: readonly ArrangementPreset[] = [
   {
     id: BUILTIN_ARRANGEMENT_CLOTHING_ID,
@@ -132,6 +151,13 @@ export const ARRANGEMENT_PRESETS: readonly ArrangementPreset[] = [
     source: 'builtin',
     description: 'Four car wheels, two axles and a chassis block, sports car wheelbase and track (north = forward)',
     content: { kind: 'spawn', assets: CAR_ASSETS },
+  },
+  {
+    id: BUILTIN_ARRANGEMENT_FRAMED_PRINT_ID,
+    name: 'Framed print',
+    source: 'builtin',
+    description: 'Wall with a portrait 50 × 60 cm print in a Guggenheim floater frame',
+    content: { kind: 'spawn', assets: FRAMED_PRINT_ASSETS },
   },
 ];
 

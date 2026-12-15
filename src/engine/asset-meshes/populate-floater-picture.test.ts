@@ -40,11 +40,30 @@ describe('addFloaterPicture', () => {
     expect(size.z).toBeCloseTo(0.03);
   });
 
-  it('recesses the canvas behind the frame front', () => {
-    const canvas = meshBounds(build(), 'backWall');
-    expect(canvas.max.z).toBeLessThan(-0.004);
+  it('recesses the canvas behind the frame front and keeps its footprint', () => {
+    const group = build();
+    const canvas = meshBounds(group, 'screen').union(meshBounds(group, 'backWall'));
+    expect(canvas.max.z).toBeCloseTo(-0.004);
     expect(canvas.min.z).toBeCloseTo(-0.024);
-    expect(canvas.getSize(new Vector3()).x).toBeCloseTo(0.5);
+    const size = canvas.getSize(new Vector3());
+    expect(size.x).toBeCloseTo(0.5);
+    expect(size.y).toBeCloseTo(0.6);
+  });
+
+  it('puts the image on a screen mesh with planar UVs over the whole face', () => {
+    const screen = build().children.find(
+      (child): child is Mesh => child instanceof Mesh && child.userData.assetMeshRole === 'screen',
+    );
+    expect(screen?.userData.isAssetScreen).toBe(true);
+    const uv = screen!.geometry.getAttribute('uv');
+    let minU = 1;
+    let maxU = 0;
+    for (let i = 0; i < uv.count; i++) {
+      minU = Math.min(minU, uv.getX(i));
+      maxU = Math.max(maxU, uv.getX(i));
+    }
+    expect(minU).toBeCloseTo(0);
+    expect(maxU).toBeCloseTo(1);
   });
 
   it('reports the outer height as footprint', () => {

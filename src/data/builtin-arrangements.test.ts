@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BUILTIN_IMAGES } from './builtin-images.generated';
 import { getAllAssetKindDefinitions } from '@/scene/asset-kind-registry';
 import {
   ARRANGEMENT_PRESETS,
@@ -9,9 +10,9 @@ import {
 } from './builtin-arrangements';
 
 describe('built-in arrangements', () => {
-  it('has four built-ins with unique ids', () => {
+  it('has five built-ins with unique ids', () => {
     const ids = ARRANGEMENT_PRESETS.map((preset) => preset.id);
-    expect(ids).toHaveLength(4);
+    expect(ids).toHaveLength(5);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ARRANGEMENT_PRESETS.every((preset) => preset.source === 'builtin')).toBe(true);
   });
@@ -72,5 +73,20 @@ describe('built-in arrangements', () => {
       expect(axle.position.x).toBeCloseTo((axle.cylinderParams?.heightM ?? 0) / 2, 6);
       expect(axle.materialId).toBe('material-aluminium-brushed');
     }
+  });
+
+  it('Framed print: portrait floater frame hangs on the wall front, back flush', () => {
+    const preset = ARRANGEMENT_PRESETS.find((entry) => entry.name === 'Framed print');
+    expect(preset?.content.kind).toBe('spawn');
+    if (preset?.content.kind !== 'spawn') {return;}
+    const [wall, frame] = preset.content.assets;
+    expect(wall.assetKind).toBe('wall');
+    expect(frame.assetKind).toBe('picture-floater');
+    expect(frame.positionY).toBe(1.5);
+    // Wall front at thickness / 2 (0.2), frame depth 0.03.
+    expect(frame.position.z).toBeCloseTo(0.23);
+    expect(BUILTIN_IMAGES.map((image) => image.id)).toContain(frame.screenImageId);
+    const image = BUILTIN_IMAGES.find((entry) => entry.id === frame.screenImageId);
+    expect(image?.orientation).toBe('portrait');
   });
 });

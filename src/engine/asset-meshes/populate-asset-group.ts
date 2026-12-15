@@ -98,7 +98,6 @@ export function populateAssetGroup(
         sizeScale,
         params: context.floaterParams,
         geometryVisibility: context.geometryVisibility,
-        imageSurfaces: context.imageSurfaces,
       });
       break;
     case 'smartphone':
