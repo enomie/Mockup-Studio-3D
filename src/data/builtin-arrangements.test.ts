@@ -102,4 +102,11 @@ describe('built-in arrangements', () => {
     const image = BUILTIN_IMAGES.find((entry) => entry.id === frame.screenImageId);
     expect(image?.orientation).toBe('landscape');
   });
+
+  it('both framed print arrangements open with the same camera view, the others keep the camera', () => {
+    const withView = ARRANGEMENT_PRESETS.filter((entry) => entry.cameraView !== undefined);
+    expect(withView.map((entry) => entry.name)).toEqual(['Framed print', 'Framed print landscape']);
+    expect(withView[0].cameraView).toEqual(withView[1].cameraView);
+    expect(withView[0].cameraView?.fov).toBe(45);
+  });
 });

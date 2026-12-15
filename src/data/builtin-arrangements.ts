@@ -1,5 +1,6 @@
 import {
   cloneArrangementPreset,
+  type ArrangementCameraView,
   type ArrangementPreset,
   type ArrangementSpawn,
 } from '@/scene/arrangement-types';
@@ -108,6 +109,14 @@ const CAR_ASSETS: readonly ArrangementSpawn[] = [
   },
 ];
 
+/** Camera framing for both framed-print arrangements: slightly from the left, on the frame center. */
+const FRAMED_PRINT_CAMERA_VIEW: ArrangementCameraView = {
+  position: { x: -0.258, y: 1.444, z: 0.955 },
+  target: { x: 0.051, y: 1.406, z: 0.004 },
+  fov: 45,
+  orthoZoom: 1,
+};
+
 /** Center height of the hung picture above the floor. */
 const FRAMED_PRINT_CENTER_HEIGHT_M = 1.5;
 /** Built-in image id (`public/images`), portrait 50 × 60 cm print. */
@@ -167,6 +176,7 @@ export const ARRANGEMENT_PRESETS: readonly ArrangementPreset[] = [
     name: 'Framed print',
     source: 'builtin',
     description: 'Wall with a portrait 50 × 60 cm print in a Guggenheim floater frame',
+    cameraView: FRAMED_PRINT_CAMERA_VIEW,
     content: { kind: 'spawn', assets: FRAMED_PRINT_ASSETS },
   },
   {
@@ -174,6 +184,7 @@ export const ARRANGEMENT_PRESETS: readonly ArrangementPreset[] = [
     name: 'Framed print landscape',
     source: 'builtin',
     description: 'Wall with a landscape 60 × 50 cm print in a Guggenheim floater frame',
+    cameraView: FRAMED_PRINT_CAMERA_VIEW,
     content: { kind: 'spawn', assets: FRAMED_PRINT_LANDSCAPE_ASSETS },
   },
 ];

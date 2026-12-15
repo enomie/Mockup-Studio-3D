@@ -2,7 +2,7 @@ import { markEditorHelper } from './export-hide-helpers';
 import { ClothGrabController } from './cloth-grab-controller';
 import { ClothPinController } from './cloth-pin-controller';
 import type { ClothGrabSettings } from '@/scene/cloth-grab';
-import type { ArrangementContent } from '@/scene/arrangement-types';
+import type { ArrangementCameraView, ArrangementContent } from '@/scene/arrangement-types';
 import {
   SceneHistoryController,
   type HistorySettingsAdapter,
@@ -1307,6 +1307,11 @@ export class MockupEngine implements SceneApi {
     if (!definition) {return;}
 
     this.cameras.loadBuiltinView(definition);
+    this.emit();
+  }
+
+  applyCameraFraming(view: ArrangementCameraView): void {
+    this.cameras.applyFramingState({ ...view, projection: this.cameras.getViewState().projection });
     this.emit();
   }
 

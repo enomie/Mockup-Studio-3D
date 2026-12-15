@@ -5,10 +5,21 @@ import type {
   CameraSlotIndex,
 } from '@/scene/scene-api';
 import type { Vec3 } from '@/scene/entity-types';
+import { resolveBuiltinArrangementPreset } from '@/data/builtin-arrangements';
 import * as store from './app-store-internals';
 
 export function loadBuiltinView(id: BuiltinCameraViewId): void {
-  store.sceneApi?.loadBuiltinView(id);
+  const activeId = store.state.activeArrangementId;
+  const cameraView =
+    id === 'normal' && activeId
+      ? (store.state.arrangements.find((entry) => entry.id === activeId) ??
+          resolveBuiltinArrangementPreset(activeId))?.cameraView
+      : undefined;
+  if (cameraView) {
+    store.sceneApi?.applyCameraFraming(cameraView);
+  } else {
+    store.sceneApi?.loadBuiltinView(id);
+  }
   store.refreshCameraState();
 }
 

@@ -55,12 +55,22 @@ export type ArrangementContent =
       patchNodes?: readonly PatchNode[];
     };
 
+/** Camera framing a built-in arrangement opens with (the projection stays as the user chose). */
+export interface ArrangementCameraView {
+  position: { x: number; y: number; z: number };
+  target: { x: number; y: number; z: number };
+  fov: number;
+  orthoZoom: number;
+}
+
 export interface ArrangementPreset {
   id: string;
   name: string;
   source: ArrangementSource;
   description?: string;
   createdAt?: string;
+  /** Optional camera framing applied on load and by the Default view while this arrangement is active. */
+  cameraView?: ArrangementCameraView;
   content: ArrangementContent;
 }
 

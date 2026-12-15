@@ -11,7 +11,7 @@
   - **Framed print landscape**: wie Framed print, Querformat 60 × 50 cm mit Bild „Drei Pferde“
   - **Car**: 4 Wheel Car, Sportwagen-Maße (Porsche 911 / 992): Radstand 2450 mm, Spur vorne 1589 mm, hinten 1557 mm; Norden (−Z) = Fahrtrichtung
 - **Add new** speichert die aktuellen Szenen-Entities als User-Arrangement (`kind: 'entities'`, vollständige Entity-Snapshots). Name „My arrangement“, „My arrangement 2“ usw.
-- **Laden ersetzt** alle Assets der Szene. Das ist **ein** Undo-Schritt („Load arrangement <Name>“), der auch die aktive Markierung zurücksetzt. Die Kamera bleibt unverändert. User-Entities bekommen beim Laden neue IDs.
+- **Laden ersetzt** alle Assets der Szene. Das ist **ein** Undo-Schritt („Load arrangement <Name>“), der auch die aktive Markierung zurücksetzt. Die Kamera bleibt unverändert, außer das Arrangement bringt eine eigene Ansicht (`cameraView`) mit: dann springt sie darauf, und „Default (1)“ geht bei aktivem Arrangement auf diese Ansicht. Nur die beiden Framed-print-Built-ins haben eine. User-Entities bekommen beim Laden neue IDs.
 - User-Arrangements: **Rename, Duplicate, Remove**. Built-ins lassen sich nur duplizieren. Duplicate und Remove ändern die Szene nicht.
 - **Gemeinsame Patch-Punkte** (Patch-Nodes) und Kanten-Verknüpfungen (`edgeLinks`) werden mitgespeichert. Beim Laden bekommen Entities und Nodes neue IDs (`remapArrangementIds`), alle Verweise (`uses`, `PatchPoint.nodeId`, `partnerEntityId`) werden umgeschrieben. Fehlt ein Node (ältere Speicherstände), wird der Punkt zu einem normalen Punkt an seiner gespeicherten Position.
 

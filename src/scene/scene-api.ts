@@ -1,7 +1,7 @@
 import type { ClothGrabSettings } from './cloth-grab';
 import type { SelectionGroupState } from '@/engine/gizmo-interaction-controller';
 import type { PatchPointGroupState } from '@/engine/triangle-patch-gizmo-controller';
-import type { ArrangementContent } from './arrangement-types';
+import type { ArrangementCameraView, ArrangementContent } from './arrangement-types';
 import type { PatchNode } from '@/scene/patch-nodes';
 import type { PatchEdgeLink, PatchSegment } from '@/scene/triangle-patch-edge-link';
 import type { PatchEdgeSelection } from '@/engine/triangle-patch-add-point-tool';
@@ -325,6 +325,8 @@ export interface SceneApi {
   setHistorySettingsAdapter(adapter: HistorySettingsAdapter | null): void;
   noteHistorySettingsChanged(): void;
   loadBuiltinView(id: BuiltinCameraViewId): void;
+  /** Moves the camera to a framing without changing the projection. */
+  applyCameraFraming(view: ArrangementCameraView): void;
   captureSlot(index: CameraSlotIndex): void;
   loadSlot(index: CameraSlotIndex): void;
   clearSlot(index: CameraSlotIndex): void;

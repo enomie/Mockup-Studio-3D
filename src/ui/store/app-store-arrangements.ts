@@ -43,6 +43,10 @@ export async function loadArrangement(id: string): Promise<void> {
     store.setAppState({ ...store.state, activeArrangementId: id });
     store.emit();
   });
+  if (preset.cameraView) {
+    api.applyCameraFraming(preset.cameraView);
+    store.refreshCameraState();
+  }
 }
 
 /** Stores the current scene assets as a new user arrangement. */
