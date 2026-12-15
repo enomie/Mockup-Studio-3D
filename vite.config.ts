@@ -37,6 +37,8 @@ function engineFullReloadPlugin(): Plugin {
 }
 
 export default defineConfig({
+  // Relative asset URLs: the built `dist/` runs from any folder on a static server.
+  base: './',
   resolve: {
     alias: {
       '@': path.resolve(projectRoot, 'src'),

@@ -49,7 +49,7 @@ function collectImageFiles(dir: string): string[] {
 }
 
 function posixUrlPath(relativeToPublic: string): string {
-  return `/${relativeToPublic.split(/[/\\]/).join('/')}`;
+  return relativeToPublic.split(/[/\\]/).join('/');
 }
 
 function buildEntry(absPath: string): Record<string, unknown> {

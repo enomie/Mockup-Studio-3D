@@ -6,7 +6,7 @@ export const BUILTIN_IMAGES: ImageAsset[] = [
   {
     "id": "fabric--silk--square",
     "name": "fabric--silk--square.png",
-    "url": "/images/fabric--silk--square.png",
+    "url": "images/fabric--silk--square.png",
     "width": 591,
     "height": 591,
     "orientation": "square",
@@ -19,7 +19,7 @@ export const BUILTIN_IMAGES: ImageAsset[] = [
   {
     "id": "kunstdruck-bevor-der-tag-kommt--portrait--2500x3000",
     "name": "kunstdruck-bevor-der-tag-kommt--portrait--2500x3000.jpg",
-    "url": "/images/kunstdruck-bevor-der-tag-kommt--portrait--2500x3000.jpg",
+    "url": "images/kunstdruck-bevor-der-tag-kommt--portrait--2500x3000.jpg",
     "width": 2500,
     "height": 3000,
     "orientation": "portrait",
@@ -32,7 +32,7 @@ export const BUILTIN_IMAGES: ImageAsset[] = [
   {
     "id": "kunstdruck-drei-pferde--landscape--3000x2500",
     "name": "kunstdruck-drei-pferde--landscape--3000x2500.jpg",
-    "url": "/images/kunstdruck-drei-pferde--landscape--3000x2500.jpg",
+    "url": "images/kunstdruck-drei-pferde--landscape--3000x2500.jpg",
     "width": 3000,
     "height": 2500,
     "orientation": "landscape",
@@ -45,7 +45,7 @@ export const BUILTIN_IMAGES: ImageAsset[] = [
   {
     "id": "label-F--blue-transparent--square",
     "name": "label-F--blue-transparent--square.png",
-    "url": "/images/label-F--blue-transparent--square.png",
+    "url": "images/label-F--blue-transparent--square.png",
     "width": 2048,
     "height": 2048,
     "orientation": "square",
@@ -58,7 +58,7 @@ export const BUILTIN_IMAGES: ImageAsset[] = [
   {
     "id": "sample--landscape--1439x960",
     "name": "sample--landscape--1439x960.png",
-    "url": "/images/sample--landscape--1439x960.png",
+    "url": "images/sample--landscape--1439x960.png",
     "width": 1439,
     "height": 960,
     "orientation": "landscape",
@@ -71,7 +71,7 @@ export const BUILTIN_IMAGES: ImageAsset[] = [
   {
     "id": "sample--landscape--2560x1440",
     "name": "sample--landscape--2560x1440.png",
-    "url": "/images/sample--landscape--2560x1440.png",
+    "url": "images/sample--landscape--2560x1440.png",
     "width": 2560,
     "height": 1440,
     "orientation": "landscape",
@@ -84,7 +84,7 @@ export const BUILTIN_IMAGES: ImageAsset[] = [
   {
     "id": "sample--portrait--440x955",
     "name": "sample--portrait--440x955.png",
-    "url": "/images/sample--portrait--440x955.png",
+    "url": "images/sample--portrait--440x955.png",
     "width": 440,
     "height": 955,
     "orientation": "portrait",
@@ -97,7 +97,7 @@ export const BUILTIN_IMAGES: ImageAsset[] = [
   {
     "id": "sample--portrait--772x1031",
     "name": "sample--portrait--772x1031.png",
-    "url": "/images/sample--portrait--772x1031.png",
+    "url": "images/sample--portrait--772x1031.png",
     "width": 772,
     "height": 1031,
     "orientation": "portrait",

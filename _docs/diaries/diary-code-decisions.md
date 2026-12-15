@@ -1752,3 +1752,12 @@ beim Ziehen weiter sofort mit.
 Bild und Leinen liegen in einem Material (`createImageOnPresetMaterial`), die Bildfläche ist Teil des Leinwandkörpers
 mit gerundeter Vorderkante statt einer flachen Plane. Verworfen: Plane über der Rundung (hätte die Kante scharf
 gezeigt). Folge: keine Gloss-/Emissive-/Passepartout-Regler beim Floater (vom User freigegeben).
+
+## 2026-12-15 — Deployment: relative Pfade, läuft in jedem Ordner
+
+`base: './'` in Vite, `public/`-Dateien (Profile, Bilder) werden relativ zur Seite geladen
+(`import.meta.env.BASE_URL` bzw. URLs ohne führenden `/` im Generator). So reicht es, `dist/` in irgendeinen
+Ordner eines statischen Servers zu kopieren. Verworfen: ein fester Unterpfad als `base` (müsste je Server
+neu gebaut werden). `public/jobs/` (1,1 GB lokale Render-Ergebnisse) ist in `.gitignore` und wird per
+`postbuild` (`scripts/prune-dist.ts`) aus `dist/` entfernt. Server-Pflicht: HTTPS (WebGPU), `.wasm` als
+`application/wasm`. Kein Client-Routing — eine einzige `index.html` genügt.

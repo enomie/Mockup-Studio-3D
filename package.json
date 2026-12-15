@@ -8,6 +8,7 @@
     "predev": "tsx scripts/generate-builtin-images.ts && tsx scripts/generate-lathe-profile-metrics.ts && tsx scripts/generate-builtin-profiles.ts",
     "build": "tsc && vite build",
     "prebuild": "tsx scripts/generate-builtin-images.ts && tsx scripts/generate-lathe-profile-metrics.ts && tsx scripts/generate-builtin-profiles.ts",
+    "postbuild": "tsx scripts/prune-dist.ts",
     "preview": "vite preview",
     "lint": "eslint src --max-warnings 0",
     "backup": "bash _scripts/backup.sh",
